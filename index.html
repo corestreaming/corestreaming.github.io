@@ -172,7 +172,7 @@ dialog{color:var(--ink);background:var(--pn);border:1px solid var(--line);border
     <button class="op" data-s="browser"><i data-i="aba"></i>Aba do navegador</button></section>
   <section id="gVoz"><h3>Canal de voz</h3>
     <button id="canal"><i data-i="som"></i>Geral<small></small></button><ul id="vozes"></ul></section>
-  <section id="gQ"><h3><label for="qualidade" style="font-weight:500">Qualidade da transmissão</label></h3><select id="qualidade"></select><h3 style="margin-top:12px"><label for="foco" style="font-weight:500">Se a internet apertar, priorizar</label></h3><select id="foco"><option value="equilibrio">Equilíbrio</option><option value="nitidez">Nitidez (textos)</option><option value="fluidez">Fluidez (jogos)</option></select></section>
+  <section id="gQ"><h3><label for="qualidade" style="font-weight:500">Qualidade da transmissão</label></h3><select id="qualidade"></select><h3 style="margin-top:12px"><label for="foco" style="font-weight:500">Se a internet apertar, priorizar</label></h3><select id="foco"><option value="equilibrio">Automático</option><option value="nitidez">Nitidez (textos)</option><option value="fluidez">Fluidez (jogos)</option></select></section>
   <section id="convite"><h3><i data-i="link"></i>Link de convite</h3><div><span id="link"></span><button class="ico" id="copiar" aria-label="Copiar link"><i data-i="copiar"></i></button></div></section>
   <button id="encerrar"><i data-i="sair"></i>Encerrar sala</button>
 </nav>
@@ -196,6 +196,7 @@ const REDE = {};
 const QUALIDADES = {
   leve:  {nome:'720p 30fps',  h:720,  fps:30, mbps:3},
   media: {nome:'1080p 30fps', h:1080, fps:30, mbps:5},
+  jogo:  {nome:'900p 60fps',  h:900,  fps:60, mbps:6},
   alta:  {nome:'1080p 60fps', h:1080, fps:60, mbps:8},
   extra: {nome:'1080p 60fps alta', h:1080, fps:60, mbps:14},
   max:   {nome:'1440p 60fps', h:1440, fps:60, mbps:18},
@@ -253,7 +254,7 @@ function topo() {
   $('titulo').textContent = !naSala() ? 'Core Streaming' : !v ? 'Sala aberta' : grade ? 'Telas em grade' : v.id === eu.id ? 'Sua tela' : `Tela de ${v.nome}`;
   $('selo').hidden = !(naSala() && v);
   $('sub').textContent = conectando || (!naSala() ? 'Transmissão de tela entre amigos' : `${tempo()}  •  ${n} ${n === 1 ? 'amigo' : 'amigos'} na sala` + (t > 1 ? `  •  ${t} telas ao vivo` : ''));
-  $('saude').textContent = [ping === null ? '' : `Ping ${ping} ms`, tamanho(), eu.tela ? `Upload ${upload.toLocaleString('pt-BR', {maximumFractionDigits: 1})} Mbps` : '', eu.tela && limitado ? (limitado === 'cpu' ? 'Processador no limite: diminua a qualidade' : 'Internet no limite: diminua a qualidade') : ''].filter(Boolean).join('  •  ') || 'Conectado';
+  $('saude').textContent = [ping === null ? '' : `Ping ${ping} ms`, tamanho(), eu.tela ? `Upload ${upload.toLocaleString('pt-BR', {maximumFractionDigits: 1})} Mbps` : '', eu.tela && envio && captado !== null ? `Captura ${captado} fps` : '', !eu.tela && pesado >= 3 ? 'Este aparelho não está dando conta do vídeo' : '', eu.tela && limitado ? (limitado === 'cpu' ? 'Processador no limite: diminua a qualidade' : 'Internet no limite: diminua a qualidade') : ''].filter(Boolean).join('  •  ') || 'Conectado';
   $('nq').textContent = !v || grade ? '' : v.id === eu.id ? (envio ? `Saindo em ${envio[0]}p ${envio[1]}fps` : q().nome) : recebidas.get(v.id)?.info || ''; $('nq').hidden = !$('nq').textContent;
 }
 const tamanho = () => { const v = !grade && celulas.get(eu.vendo[0])?.v; return v?.videoWidth ? `Tela ${v.videoWidth}×${v.videoHeight}` : ''; };
@@ -444,7 +445,7 @@ function limpaSala() {
   clearTimeout(tentativa); clearInterval(relogio);
   for (const m of [saida, telas]) { m.forEach(c => c.close()); m.clear(); }
   [...entrada.keys()].forEach(calaEntrada); gente = new Map(); minis.clear();
-  const p = peer; peer = null; anfitriao = null; recebidas.forEach(x => x.c.close()); recebidas.clear(); ping = null; upload = 0; envio = null; limitado = limite1 = ''; setTimeout(() => p?.destroy(), 500);
+  const p = peer; peer = null; anfitriao = null; recebidas.forEach(x => x.c.close()); recebidas.clear(); ping = null; upload = 0; envio = captado = null; pesado = 0; limitado = limite1 = ''; setTimeout(() => p?.destroy(), 500);
 }
 function soltaAparelhos() {
   for (const s of [meuFluxo, stream]) s?.getTracks().forEach(t => t.stop());
@@ -466,19 +467,20 @@ async function ajusta(c) {
     if (!s.track) continue;
     const p = s.getParameters(); if (!p.encodings?.length) continue;
     const e = p.encodings[0];
-    if (s.track.kind === 'video') { p.degradationPreference = {nitidez: 'maintain-resolution', fluidez: 'maintain-framerate'}[foco()] || 'balanced'; e.priority = e.networkPriority = 'high'; e.maxBitrate = mb * 1e6; e.maxFramerate = q().fps; e.scaleResolutionDownBy = Math.max(1, (s.track.getSettings().height || 0) / alt); }
+    if (s.track.kind === 'video') { p.degradationPreference = foco() === 'nitidez' ? 'maintain-resolution' : foco() === 'fluidez' || q().fps > 30 ? 'maintain-framerate' : 'balanced'; e.priority = e.networkPriority = 'high'; e.maxBitrate = mb * 1e6; e.maxFramerate = q().fps; e.scaleResolutionDownBy = Math.max(1, (s.track.getSettings().height || 0) / alt); }
     else e.maxBitrate = 128000;
     try { await s.setParameters(p); } catch (x) { console.warn(x); }
   }
 }
 const foco = () => $('foco').value;
 const dica = () => { const t = stream?.getVideoTracks()[0]; if (t) t.contentHint = foco() === 'nitidez' ? 'detail' : 'motion'; };
-// Escolhe a compressão: primeiro a que a placa de vídeo faz (AV1, depois H264); sem isso, VP9 até 30 fps, que rende mais com a mesma internet
+// Escolhe a compressão: H264 pela placa de vídeo é leve para quem envia e para quem assiste; AV1 e VP9 são mais nítidos e mais pesados, só no modo Nitidez
 let ordem = [];
 async function escolheCodec() {
   const usa = async tipo => { try { const w = Math.round(q().h * 16 / 9); return (await navigator.mediaCapabilities.encodingInfo({type: 'webrtc', video: {contentType: tipo, width: w, height: q().h, bitrate: q().mbps * 1e6, framerate: q().fps}})).powerEfficient; } catch { return false; } };
   const [av1, h264] = await Promise.all([usa('video/AV1'), usa('video/H264;level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e02a')]);
-  ordem = av1 ? ['AV1', 'H264'] : h264 ? ['H264'] : q().fps <= 30 ? ['VP9'] : [];
+  const n = foco() === 'nitidez', nova = n && av1 ? ['AV1', 'H264'] : h264 ? ['H264'] : n && q().fps <= 30 ? ['VP9'] : [];
+  const mudou = nova.join() !== ordem.join(); ordem = nova; if (mudou && stream) [...telas.keys()].forEach(ligaTela);
 }
 function poeCodec(sdp) {                 // coloca os formatos preferidos na frente; quem não aceitar usa o próximo
   const nomes = new Map([...sdp.matchAll(/^a=rtpmap:(\d+) ([\w-]+)\//gm)].map(m => [m[1], m[2].toUpperCase()]));
@@ -551,7 +553,7 @@ function paraTela() {
   stream?.getTracks().forEach(t => t.stop()); stream = null; eu.tela = eu.pausada = false; minis.delete(eu.id);
   mandaTelas(); avisaEstado(); if (escolhe()) avisaEstado();
 }
-let envio = null, limitado = '', limite1 = '', repete = 0; // o que está saindo de verdade e o que está segurando a qualidade
+let captado = null, pesado = 0, envio = null, limitado = '', limite1 = '', repete = 0; // o que está saindo de verdade e o que está segurando a qualidade
 let tirando = false; const tinta = document.createElement('canvas'); tinta.width = 320; tinta.height = 180;
 async function miniatura() {             // foto pequena da minha tela para os outros escolherem
   const t = stream?.getVideoTracks()[0]; if (!t || eu.pausada || tirando || !naSala()) return; tirando = true;
@@ -570,16 +572,18 @@ async function rtt(pc) { let v = null; try { (await pc.getStats()).forEach(r => 
 async function medeRede() {
   let soma = 0; const ps = [], motivos = [], saindo = [];
   for (const c of [...telas.values()]) {
-    let b = 0; try { (await c.peerConnection.getStats()).forEach(r => { if (r.type !== 'outbound-rtp') return; b += r.bytesSent;
+    let b = 0; try { (await c.peerConnection.getStats()).forEach(r => { if (r.type === 'media-source' && r.kind === 'video') captado = Math.round(r.framesPerSecond || 0); if (r.type !== 'outbound-rtp') return; b += r.bytesSent;
       if (r.kind === 'video' && r.frameHeight && c.tudo !== false && !eu.pausada) { saindo.push([r.frameHeight, Math.round(r.framesPerSecond || 0)]); if (r.qualityLimitationReason === 'bandwidth' || r.qualityLimitationReason === 'cpu') motivos.push(r.qualityLimitationReason); } }); } catch {}
     if (c.bytes) soma += Math.max(0, b - c.bytes); c.bytes = b; const v = await rtt(c.peerConnection); if (v !== null) ps.push(v);
   }
   envio = saindo.length ? saindo.sort((a, b) => a[0] - b[0])[0] : null; const m = motivos.includes('cpu') ? 'cpu' : motivos[0] || ''; repete = m && m === limite1 ? repete + 1 : 0; limite1 = m; limitado = repete >= 3 ? m : '';
-  upload = soma * 8 / 2e6; if (recebidas.size) ps.length = 0;
+  upload = soma * 8 / 2e6; if (recebidas.size) ps.length = 0; let ruim = false;
   for (const x of [...recebidas.values()]) {
     const pc = x.c.peerConnection; if (!pc) continue; const v = await rtt(pc); if (v !== null) ps.push(v);
-    try { (await pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'video' && r.frameHeight) x.info = `${r.frameHeight}p ${Math.round(r.framesPerSecond || 0)}fps`; }); } catch {}
+    try { (await pc.getStats()).forEach(r => { if (r.type !== 'inbound-rtp' || r.kind !== 'video' || !r.frameHeight) return; x.info = `${r.frameHeight}p ${Math.round(r.framesPerSecond || 0)}fps`;
+      const rec = r.framesReceived - (x.rec || 0), dec = (r.framesDecoded - (r.framesDropped || 0)) - (x.dec || 0); if (x.rec && rec > 20 && !document.hidden) ruim ||= dec < rec * .8; x.rec = r.framesReceived; x.dec = r.framesDecoded - (r.framesDropped || 0); }); } catch {}
   }
+  pesado = ruim ? pesado + 1 : 0;
   ping = ps.length ? Math.round(ps.reduce((a, b) => a + b) / ps.length) : null;
 }
 
@@ -673,9 +677,9 @@ $('qualidade').innerHTML = Object.entries(QUALIDADES).map(([k, v]) => `<option v
 $('qualidade').value = QUALIDADES[guarda('q')] ? guarda('q') : 'alta';
 const conta = () => $('conta').textContent = `Com ${limite()} ${limite() > 1 ? 'amigos' : 'amigo'}, sua internet precisa de até ${limite() * q().mbps} Mbps de upload se todos assistirem à sua tela.`;
 $('foco').value = ['nitidez', 'fluidez'].includes(guarda('foco')) ? guarda('foco') : 'equilibrio';
-$('foco').onchange = () => { guarda('foco', foco()); dica(); telas.forEach(ajusta); };
+$('foco').onchange = async () => { guarda('foco', foco()); dica(); await escolheCodec(); telas.forEach(ajusta); };
 $('qualidade').onchange = async () => {
-  guarda('q', $('qualidade').value); topo(); escolheCodec();
+  guarda('q', $('qualidade').value); topo(); await escolheCodec();
   try { await stream?.getVideoTracks()[0]?.applyConstraints({height: {ideal: q().h}, frameRate: {ideal: q().fps, max: 60}}); } catch {}
   telas.forEach(ajusta);
 };
