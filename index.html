@@ -90,7 +90,9 @@ label{display:grid;gap:6px;font-weight:500}
 #pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
 #ctl{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;flex:1}
 #ctl button{flex-direction:column;gap:3px;font-size:13px;font-weight:500;background:none;border-color:transparent;padding:6px 10px;min-height:54px}#ctl button:hover:not(:disabled){background:var(--pn2)}
-#vol{width:90px;padding:0;accent-color:var(--roxo);background:none;border:0}
+#volG{display:flex;align-items:center;gap:4px}#volG span,.cvol span{font-size:14px;min-width:40px;text-align:right;font-variant-numeric:tabular-nums}#bSom.txt{width:auto;padding:0 12px;background:var(--pn2);border-color:var(--line)}
+.cel .cvol{display:none;align-items:center;padding-right:10px}.cvol input{width:120px;min-height:40px;padding:0;accent-color:var(--roxo);background:none;border:0}.cel:fullscreen .cvol,#palco:fullscreen .cvol{display:flex}.cvol[hidden]{display:none!important}
+#vol{width:100px;padding:0;accent-color:var(--roxo);background:none;border:0}
 #baixo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}#lQuero{display:flex;align-items:center;gap:10px;white-space:nowrap}#lQuero select{width:auto}
 #pilula{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;border:1px solid var(--line);background:var(--pn);border-radius:9px;padding:8px 14px;color:#cfd6e6;font-size:14px;font-variant-numeric:tabular-nums}#pilula svg{color:var(--verde)}
 #erro{width:100%;background:#4a1c25;border:1px solid #8a3140;border-radius:9px;padding:10px 14px}
@@ -116,9 +118,9 @@ label{display:grid;gap:6px;font-weight:500}
     <div id="pe">
       <button id="parar" class="verm"></button>
       <div id="ctl">
-        <button id="bSom"></button><button id="bPausa"></button><button id="bGrade"></button><button id="bCheia"></button>
+        <button id="bPausa"></button><button id="bGrade"></button><button id="bCheia"></button>
       </div>
-      <input id="vol" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume das telas">
+      <div id="volG"><button id="bSom" class="ico"></button><input id="vol" type="range" min="0" max="1" step=".05" value=".3" aria-label="Volume da transmissão"><span id="volN">30%</span></div>
     </div>
   </div>
   <div id="baixo"><label id="lQuero">Assistir em<select id="quero"></select></label><div id="pilula"><i data-i="sinal"></i><span id="saude"></span></div></div>
@@ -234,6 +236,8 @@ const $ = id => document.getElementById(id);
 let modo = 'inicio';                    // inicio | host | convite | dentro
 let peer, sala, relogio, tentativa, anfitriao, stream;
 const MAX_GRADE = 9;
+const VOLUME = .3;                      // toda tela começa neste volume
+const vols = new Map(), volume = id => vols.get(id) ?? VOLUME, pct = v => Math.round(v * 100) + '%';
 let grade = false, comSom = new Set(); // na grade, só estas telas tocam som
 const recebidas = new Map(), celulas = new Map(); // telas dos outros que estou assistindo: id -> {c, s, info}
 let desde = 0, mudoTela = false, somMeu = true, ping = null, upload = 0, superficie = '', saiu = true;
@@ -293,7 +297,8 @@ function pinta() {
   $('parar').hidden = !podeTela; $('parar').className = eu.tela ? 'verm' : 'roxo';
   $('parar').innerHTML = eu.tela ? ic('x') + 'Parar minha tela' : ic('tela') + 'Mostrar minha tela';
   const temSom = PREVIA || !!stream?.getAudioTracks().length, som = minha ? somMeu && temSom : !mudoTela;
-  bt('bSom', som ? 'som' : 'somx', minha ? (temSom ? 'Enviar som' : 'Tela sem som') : 'Som', som); $('bSom').disabled = !v || minha && !temSom;
+bt('bSom', som ? 'som' : 'somx', minha ? (temSom ? 'Enviar som' : 'Tela sem som') : '', som); $('bSom').classList.toggle('txt', minha); $('bSom').title = minha ? 'Enviar o som do computador' : som ? 'Silenciar' : 'Ativar o som'; $('bSom').setAttribute('aria-label', $('bSom').title); $('volN').hidden = !v || minha; if (v && !minha) { $('vol').value = volume(v.id); $('volN').textContent = pct(som ? volume(v.id) : 0); }
+  $('bSom').disabled = !v || minha && !temSom;
   bt('bPausa', eu.pausada ? 'play' : 'pausa', eu.pausada ? 'Continuar' : 'Pausar'); $('bPausa').hidden = !eu.tela;
   $('vol').hidden = !v || minha; bt('bGrade', grade ? 'tela' : 'grade', grade ? 'Uma tela' : 'Grade'); $('bGrade').disabled = !grade && aoVivo().length < 2;
   bt('bCheia', 'cheia', grade ? 'Grade cheia' : 'Tela cheia'); $('bCheia').disabled = !v;
@@ -317,16 +322,16 @@ function telasNoPalco(s) {
     if (!c) {
       const b = (i, t, f) => { const e = cria('button', 'ico'); e.type = 'button'; e.innerHTML = ic(i); e.title = t; e.setAttribute('aria-label', t); e.onclick = f; return e; };
       c = {el: cria('div', 'cel'), v: cria('video'), av: cria('div', 'av2'), nm: cria('span', 'nm'), ant: b('esq', 'Tela anterior', () => vizinha(-1)), prox: b('dir', 'Próxima tela', () => vizinha(1)),
-        som: b('som', '', () => somDaCelula(id)), cheia: b('cheia', '', () => telaCheia(c.el, c.v)), x: b('x', 'Tirar da grade', () => assiste(id))};
+        som: b('som', '', () => somDaCelula(id)), vg: cria('label', 'cvol'), vi: cria('input'), vn: cria('span'), cheia: b('cheia', '', () => telaCheia(c.el, c.v)), x: b('x', 'Tirar da grade', () => assiste(id))};
       c.v.autoplay = c.v.playsInline = true; c.v.onresize = topo; c.el.dataset.id = id;
-      const t = cria('div', 'top'), e = cria('div'), d = cria('div'); e.append(c.ant, c.nm, c.prox); d.append(c.som, c.cheia, c.x); t.append(e, d); c.el.append(c.v, c.av, t);
+      const t = cria('div', 'top'), e = cria('div'), d = cria('div'); e.append(c.ant, c.nm, c.prox); Object.assign(c.vi, {type: 'range', min: 0, max: 1, step: .05, oninput: () => mudaVolume([id], +c.vi.value)}); c.vi.setAttribute('aria-label', 'Volume desta tela'); c.vg.append(c.vi, c.vn); d.append(c.som, c.vg, c.cheia, c.x); t.append(e, d); c.el.append(c.v, c.av, t);
       c.el.ondblclick = e => { if (!e.target.closest('button')) telaCheia(c.el, c.v); };
       let parou; c.el.onpointermove = c.el.onpointerdown = () => { c.el.classList.remove('parado'); clearTimeout(parou); parou = setTimeout(() => c.el.classList.add('parado'), 2500); };
       celulas.set(id, c);
     }
     if ($('grade').children[i] !== c.el) $('grade').insertBefore(c.el, $('grade').children[i] || null);
     const fonte = PREVIA ? exemplo(id) : meu ? stream : recebidas.get(id)?.s || null, novo = c.v.srcObject !== fonte;
-    if (novo) c.v.srcObject = fonte; c.v.muted = !ouco(id); c.v.volume = +$('vol').value;
+    if (novo) c.v.srcObject = fonte; c.v.muted = !ouco(id); c.v.volume = volume(id); c.vi.value = volume(id); c.vn.textContent = pct(ouco(id) ? volume(id) : 0); c.vg.hidden = meu;
     if (fonte && (novo || c.v.paused)) c.v.play().catch(e => { if (e.name !== 'NotAllowedError' || c.v.muted) return; mudoTela = true; pinta(); nota('Toque em Som para ouvir'); });
     c.nm.textContent = (meu ? 'Sua tela' : 'Tela de ' + p.nome) + (!grade && n > 1 ? ` (${aoVivo().findIndex(x => x.id === id) + 1} de ${n})` : '');
     c.ant.hidden = c.prox.hidden = grade || n < 2; c.x.hidden = !grade || ids.length < 2; c.som.hidden = meu && !PREVIA && !stream?.getAudioTracks().length;
@@ -344,6 +349,11 @@ function arruma() {                      // escolhe o número de colunas que dei
   $('grade').style.setProperty('--c', m);
 }
 const olho = new ResizeObserver(arruma); olho.observe($('palco'));
+function mudaVolume(ids, v) { v = Math.min(1, Math.max(0, Math.round(v * 20) / 20)); mudoTela = false; ids.forEach(id => { vols.set(id, v); if (grade && ids.length === 1) comSom.add(id); }); pinta(); }
+addEventListener('keydown', e => {       // em tela cheia, as setas para cima e para baixo mudam o volume
+  const id = document.fullscreenElement?.dataset.id; if (!id || id === eu.id || !/^Arrow(Up|Down)$/.test(e.key) || e.target.type === 'range') return;
+  e.preventDefault(); mudaVolume([id], volume(id) + (e.key === 'ArrowUp' ? .05 : -.05)); celulas.get(id)?.el.onpointermove();
+});
 function somDaCelula(id) {
   if (id === eu.id) { somMeu = !somMeu; faixasMinhas(); }
   else if (!grade) mudoTela = !mudoTela;
@@ -394,7 +404,7 @@ function atualizaGente(lista) {
 }
 function limpaSala() {
   clearTimeout(tentativa); clearInterval(relogio);
-  telas.forEach(c => c.close()); telas.clear(); compressor = ''; gente = new Map(); avatares.clear(); diags.clear(); viaRelay = false;
+  telas.forEach(c => c.close()); telas.clear(); compressor = ''; gente = new Map(); avatares.clear(); diags.clear(); vols.clear(); viaRelay = false;
   const p = peer; peer = null; anfitriao = null; recebidas.forEach(x => x.c.close()); recebidas.clear(); ping = null; upload = 0; envio = captado = null; pesado = 0; limitado = limite1 = ''; setTimeout(() => p?.destroy(), 500);
 }
 function soltaAparelhos() {
@@ -648,7 +658,7 @@ const faixasMinhas = () => { stream?.getVideoTracks().forEach(t => t.enabled = !
 $('bSom').onclick = () => { if (!grade && eu.vendo[0] === eu.id) { somMeu = !somMeu; faixasMinhas(); } else mudoTela = !mudoTela; pinta(); };
 $('bPausa').onclick = () => { eu.pausada = !eu.pausada; faixasMinhas(); avisaEstado(); };
 $('bCheia').onclick = () => { const c = celulas.get(eu.vendo[0]); if (grade) telaCheia($('palco'), c?.v); else if (c) telaCheia(c.el, c.v); };
-$('vol').oninput = () => { mudoTela = false; pinta(); };
+$('vol').oninput = () => mudaVolume(eu.vendo.filter(id => id !== eu.id), +$('vol').value);
 $('copiar').onclick = $('convidar').onclick = async () => { try { await navigator.clipboard.writeText($('link').textContent); nota('Link copiado. Mande para os amigos!'); } catch { getSelection().selectAllChildren($('link')); nota('Selecionei o link: copie com Ctrl+C'); } };
 function sai() { if (host()) return encerra(); if (PREVIA) return demo('inicio'); fora('', 'inicio'); sala = null; eu.id = 'eu'; history.replaceState(null, '', location.pathname + location.search); }
 $('encerrar').onclick = sai;
