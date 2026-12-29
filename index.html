@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Core Streaming</title>
-<meta name="claude:search" content="Core Streaming: sala para transmitir a tela do computador ao vivo para amigos, pelo navegador, com chat e canal de voz. Todos na sala podem mostrar a própria tela, e cada um escolhe qual assistir clicando na miniatura, uma por vez ou várias em grade, com tela cheia. Visual escuro azul e roxo, com barra lateral, tela no centro e chat à direita. Screen sharing, live stream, WebRTC.">
+<meta name="claude:search" content="Core Streaming: sala para transmitir a tela do computador ao vivo para amigos, pelo navegador, com o som do computador. Quem transmite escolhe a qualidade e se usa a placa de vídeo ou o processador; quem assiste escolhe a dele e pode ver várias telas em grade. Visual escuro azul e roxo. Screen sharing, live stream, WebRTC.">
 <meta name="description" content="Transmita a tela do seu computador ao vivo para os amigos. É só mandar o link: ninguém precisa instalar nada.">
 <meta property="og:title" content="Core Streaming">
 <meta property="og:description" content="Transmita a tela do seu computador ao vivo para os amigos. É só mandar o link: ninguém precisa instalar nada.">
@@ -46,7 +46,7 @@ label{display:grid;gap:6px;font-weight:500}
 #topo .b{display:flex;align-items:center;gap:4px}
 @media(min-width:1080px){
  body{height:100%;display:flex;flex-direction:column}
- #app{flex:1;min-height:0;grid-template:"marca topo topo" 76px "lado meio papo" minmax(0,1fr)/232px minmax(0,1fr) 310px}
+ #app{flex:1;min-height:0;grid-template:"marca topo topo" 76px "lado meio papo" minmax(0,1fr)/232px minmax(0,1fr) 270px}
  #marca{display:flex;justify-content:flex-start;border:0;border-radius:0;grid-area:marca;background:var(--pn);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
  #mini{display:none}#topo{padding:0 20px;flex-wrap:nowrap}
 }
@@ -61,7 +61,6 @@ label{display:grid;gap:6px;font-weight:500}
   <div class="b">
     <button id="convidar"><i data-i="mais"></i>Convidar amigos</button>
     <button class="ico" id="ajustes" aria-label="Ajustes"><i data-i="ajuste"></i></button>
-    <button class="ico" id="mudoTudo" aria-label="Silenciar as vozes"><i data-i="som"></i></button>
     <span class="av" id="meuAv"></span>
   </div>
 </header>
@@ -81,8 +80,8 @@ label{display:grid;gap:6px;font-weight:500}
 .cel:fullscreen.parado{cursor:none}.cel:fullscreen.parado .top{opacity:0}
 #palco:fullscreen{border:0}#palco:fullscreen #grade{position:absolute}#palco:fullscreen .cel{aspect-ratio:auto}
 #aviso{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px;font-size:18px;font-weight:600;background:#0a1020cc}
-#cartao{place-self:center;width:min(400px,100%);padding:24px 20px;display:grid;gap:14px}
-#cartao h2{font-size:26px;line-height:1.15}#cartao p{color:var(--soft)}
+#cartao{place-self:center;width:min(400px,100%);padding:20px;display:grid;gap:12px}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#cartao h2{font-size:26px;line-height:1.15}#cartao p{color:var(--soft)}
 #cartao .g{min-height:52px;font-size:17px}
 #ou{border-top:1px solid var(--line);padding-top:14px;display:flex;gap:8px;align-items:end}#ou label{flex:1}
 #pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
@@ -105,7 +104,8 @@ label{display:grid;gap:6px;font-weight:500}
         <span class="logo" role="img" aria-label="Logo do Core Streaming"></span><h2 id="cT"></h2><p id="cP"></p>
         <label>Seu nome<input id="nome" maxlength="24" autocomplete="nickname"></label>
         <label id="lSenha" hidden>Senha da sala<input id="senhaSala" type="password" autocomplete="off" maxlength="60"></label>
-        <label id="lQ">Qualidade da transmissão<select class="qq" id="qualidade2"></select></label>
+        <div class="par"><label id="lQ">Qualidade<select class="qq" id="qualidade2"></select></label>
+        <label id="lM">Motor do vídeo<select class="mm"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label></div>
         <button class="roxo g" id="ir"></button>
         <div id="ou"><label>Recebeu um link?<input id="codigo" autocomplete="off" placeholder="Cole aqui"></label><button type="button" id="irSala">Entrar</button></div>
       </form>
@@ -113,7 +113,7 @@ label{display:grid;gap:6px;font-weight:500}
     <div id="pe">
       <button id="parar" class="verm"></button>
       <div id="ctl">
-        <button id="bMic"></button><button id="bSom"></button><button id="bPausa"></button><button id="bGrade"></button><button id="bCheia"></button>
+        <button id="bSom"></button><button id="bPausa"></button><button id="bGrade"></button><button id="bCheia"></button>
       </div>
       <input id="vol" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume das telas">
     </div>
@@ -124,68 +124,54 @@ label{display:grid;gap:6px;font-weight:500}
 <style>
 #papo{grid-area:papo;margin:0 16px 16px;border:1px solid var(--line);border-radius:12px;background:var(--pn);display:flex;flex-direction:column;overflow:hidden}
 #papo>h2{padding:14px 16px;border-bottom:1px solid var(--line)}
-#fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);max-height:236px;overflow:auto}
+#fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);max-height:236px;overflow:auto}
 #fichas li{text-align:center;font-size:14px}#fichas span.n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
 .foto{width:100%;padding:0;min-height:0;position:relative;aspect-ratio:5/4;border-radius:8px;display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;overflow:hidden;border:2px solid transparent}
 .foto:disabled{opacity:1}.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .foto b{position:absolute;left:4px;bottom:4px;background:var(--verm);font-size:13px;line-height:1;border-radius:4px;padding:3px 5px}
-.fala .foto{border-color:var(--verde)}.foto[aria-pressed=true]{border-color:#a893ff;box-shadow:0 0 0 2px #a893ff}
+#fichas li{position:relative}#fichas .ico{position:absolute;top:0;right:0;min-height:34px;width:34px;background:#0f1626cc;border-radius:0 8px 0 8px}
+.foto[aria-pressed=true]{border-color:#a893ff;box-shadow:0 0 0 2px #a893ff}
 #dicaT{padding:0 16px 12px;margin-top:-2px;color:var(--soft);font-size:14px;border-bottom:1px solid var(--line)}#fichas{border-bottom:0!important}
 .vazio{color:var(--soft);padding:14px 16px;font-size:14px}
-#msgs{flex:1;height:280px;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
-#msgs li{display:flex;gap:9px;align-items:flex-end;max-width:92%}#msgs .q{font-size:13px;color:var(--soft);margin-bottom:2px}
-#msgs .b{background:var(--pn2);border-radius:11px;padding:7px 12px;overflow-wrap:anywhere;width:fit-content}
-#msgs .eu{align-self:flex-end}#msgs .eu .b{background:var(--roxo);color:#fff}
-#msgs .sis{align-self:center;color:var(--soft);font-size:13px}
-#fChat{display:flex;gap:6px;padding:12px;border-top:1px solid var(--line);position:relative}
-#emojis{position:absolute;bottom:64px;right:12px;left:12px;background:var(--pn2);border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;grid-template-columns:repeat(6,1fr)}#emojis button{border:0;background:none;font-size:22px;padding:0}
-@media(min-width:1080px){#papo{margin:20px 20px 20px 0}#msgs{height:0;min-height:120px}}
+@media(min-width:1080px){#papo{margin:20px 20px 20px 0}#fichas{max-height:none}}
 </style>
-<aside id="papo" aria-label="Amigos e chat">
-  <h2>Amigos e chat</h2>
-  <ul id="fichas"></ul><p id="dicaT">Clique em uma tela ao vivo para assistir.</p>
-  <p class="vazio" id="semSala">Quando a sala abrir, seus amigos e a conversa aparecem aqui.</p>
-  <ul id="msgs" aria-live="polite"></ul>
-  <form id="fChat"><div id="emojis" hidden></div>
-    <input id="texto" maxlength="500" autocomplete="off" placeholder="Mensagem…" aria-label="Mensagem">
-    <button type="button" class="ico" id="bEmoji" aria-label="Emojis"><i data-i="riso"></i></button>
-    <button class="ico roxo" aria-label="Enviar"><i data-i="enviar"></i></button></form>
+<aside id="papo" aria-label="Amigos na sala">
+  <h2>Amigos na sala</h2>
+  <ul id="fichas"></ul><p id="dicaT"></p>
+  <p class="vazio" id="semSala">Quando a sala abrir, seus amigos aparecem aqui.</p>
 </aside>
 
 <style>
 #lado{grid-area:lado;background:var(--pn);border-top:1px solid var(--line);padding:18px 16px;display:grid;gap:20px;align-content:start}
 #lado .op{width:100%;justify-content:flex-start;background:none;border-color:transparent;font-weight:500;padding:0 10px}#lado .op:hover:not(:disabled),#lado .op.on{background:var(--pn2)}
-#canal{width:100%;justify-content:flex-start;padding:0 10px}#canal small{margin-left:auto;font-weight:500;font-size:13px;color:var(--soft)}#canal>i:first-child{color:#a893ff}
-#vozes li{display:flex;align-items:center;gap:10px;padding:3px 0 3px 26px;min-height:36px}#vozes .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#vozes li>span:last-of-type{display:flex}#vozes svg{width:18px;height:18px;color:var(--verde)}#vozes .off svg{color:#8d97ab}#vozes .fala .av{box-shadow:0 0 0 2px var(--verde)}
-#vozes button{min-height:32px;width:32px}#vozes button svg{color:var(--soft)}
+#banner{display:grid;justify-items:center;text-align:center;gap:6px;text-decoration:none;color:var(--ink);background:linear-gradient(160deg,#2c2358,#1c2036);border:1px solid #4d3f8f;border-radius:12px;padding:14px}
+#banner:hover{border-color:#a893ff}#banner small{color:#cdc4f5;font-size:13px}#banner b{font-size:18px;line-height:1.1}#banner span{font-size:14px;line-height:1.35;color:#d5daea}#banner em{font-style:normal;font-weight:600;background:var(--roxo);border-radius:8px;padding:8px 16px;margin-top:4px}
+#soTela{display:grid;gap:14px;border-top:1px solid var(--line);padding-top:14px}#soTela h3{margin:0}
 #convite{border:1px solid var(--line);border-radius:10px;padding:12px}#convite h3{color:var(--ink);font-weight:600;display:flex;align-items:center;gap:8px}
 #convite div{display:flex;gap:4px;background:var(--pn2);border-radius:8px;align-items:center;padding-left:10px}#link{flex:1;font-size:14px;overflow-wrap:anywhere;padding:8px 0;line-height:1.35}
-dialog{color:var(--ink);background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,92vw)}dialog::backdrop{background:#050912b3}dialog form{display:grid;gap:14px}dialog small{color:var(--soft);font-size:14px}
+dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,92vw)}dialog::backdrop{background:#050912b3}dialog form{display:grid;gap:14px}dialog small{color:var(--soft);font-size:14px}
 #nota{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#eef1f8;color:#161d2c;font-weight:600;border-radius:9px;padding:10px 16px;z-index:5}
-@media(min-width:1080px){#lado{border:0;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}#lado{gap:14px}#lado .op{min-height:40px}#vozes li{min-height:34px;padding-block:1px}#gQ{order:2}#convite{order:1}#encerrar{order:3;flex:none}}
+@media(min-width:1080px){#lado{border:0;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}#lado{gap:14px}#lado .op{min-height:40px}#encerrar,#banner{flex:none}#banner{margin-top:auto}}
 </style>
 <nav id="lado" aria-label="Sala">
   <section id="gTelas"><h3>Compartilhar</h3>
     <button class="op" data-s="monitor"><i data-i="tela"></i>Tela inteira</button>
     <button class="op" data-s="window"><i data-i="janela"></i>Janela de um app</button>
     <button class="op" data-s="browser"><i data-i="aba"></i>Aba do navegador</button></section>
-  <section id="gVoz"><h3>Canal de voz</h3>
-    <button id="canal"><i data-i="som"></i>Geral<small></small></button><ul id="vozes"></ul></section>
-  <section id="gQ"><h3><label for="qualidade" style="font-weight:500">Qualidade da transmissão</label></h3><select class="qq" id="qualidade"></select><h3 style="margin-top:12px"><label for="foco" style="font-weight:500">Se a internet apertar, priorizar</label></h3><select id="foco"><option value="equilibrio">Automático</option><option value="nitidez">Nitidez (textos)</option><option value="fluidez">Fluidez (jogos)</option></select></section>
   <section id="convite"><h3><i data-i="link"></i>Link de convite</h3><div><span id="link"></span><button class="ico" id="copiar" aria-label="Copiar link"><i data-i="copiar"></i></button></div></section>
   <button id="encerrar"><i data-i="sair"></i>Encerrar sala</button>
+  <a id="banner" href="https://github.com/leandroboletti-gyn/corebar/releases/latest" target="_blank" rel="noopener"><small>Nosso app para PC</small><img src="data:image/webp;base64,UklGRlIPAABXRUJQVlA4WAoAAAAQAAAAjwAAjwAAQUxQSIQCAAABkGNrm/I278xnd7YWEDBzb2/A7oK1uaRNaCFmpqhWZQjtgbSAcKLyn++bNyzpHM20jogJQMNOBEBpara8Ub26bNNX1Y3y7FQJgIhDq8UB/ctHtTrbfr12tNwPOGmN95CZsw8kaarWxlWNJD+czQi8b4EAT29IBrXIth9NA8mbp4A0ywkmKqRpZDKjGlmZgLimeGD9C02ZWDV+WQd8EwSlTTIwwYHcLEEa8uh5xRCZ5Bj4qge+AY/hdyyY7ILvhuH/y+POGwYmPPDNHfj/8K7rNQOTHvi6y/l/dWCXBRNfcBcd/xCssGDyC65A/uIx8t1i+qJ9H4H/Q1yFygxUVpwAEDygMguVDyBwrvNFPrzodE4wTWMmGqchgjNqLijPIOj5wpgLkV96gCUqs1G5BBzHnIjH6K7R8sFY656sM+ZDZH1yjsaMNM6VqTmhLG/kxkaVlhPG6nVuXF/mxuWt/279dxu969y4ruZGdYOaE8qNcm6U52g5YZybrDPmQ2R9srtGywdjrRvHUfNB4zGwxJzgEtDzhTEXIr/0QHBGzQXlGUQwTcsF4zTEuc4X1DxQvuh0DoIH+fAAAkBchZoDyooTAPAY+W4xfdG+j8D/AcEKi/QVXIHg7x3YZZG6grvowD+963rNkLbA113O/wsed94wpCzwzR14/K/H8DsW6Sr4bhge/+/R84ohpikGvuqBR6OC0iYZUhTIzRIEjXtg/QtNU6PGL+uARzOdYKJCmsZ0RDWyMgFxaLIAT29IBrXY/qJpIHnzFBA033vIzNkHkjRVa+OqRpIfzmYE3qOl4oD+5aNanW2/Xjta7gecoNVOBEBpara8Ub26bNNX1Y3y7FQJgIhDw1ZQOCCoDAAAcDUAnQEqkACQAD49HItEIiGhFFl11CADxLOEOADDXGHNWX0HyPSruDued04Dec/3O9IDTJ1MPEvzI/HkFj+F5xf7Hxf+P+oF7I/0vASgG/Q/7B/zPE51SrrXkLPMvYF/N3oi/+Pmk+r/2f+Bf9ev+j2H/RO/aALdw6qfyYMRQkzZT6i9jbsY14Wbr+8/UzIwqE+XX9FSyl0Y12XKjktlURpZXy7RdcliO3jKC85FRPPbrJ/7+6PeSau/QNEf+ADkfQlLzUTpVhQlIz4Gi520kFaCdFBa2IpWB+QXfl/ympBYzBkNfcv2jflBKCR8PhNb6Rd9FocuhanpYc7mugc6W4IRiJ8iu0hbdS7P/1Xa1sKMREGnyrBGbO21OaZ1wAFpDik3xpomI2/1Ni6lIIB60puKtcukW0ctFZUfJxV9YBIa/p8ZsW5jGDbym7Y1TErl2Lp0dVc8zT6GonlN61Sa1qXn0UV+2FWc7473LzwF6uy5E09Y9InXB2gZL/mYpS4hOc0Cy6tg6kBP5kz8ihSbdBhv19AL7rDpwYLXdvAWPeDP4lNbAKj24O+nL/+jKyCc2CVBwADcRyDAou6ZXJt4sub6kgEd9ArzI6HQddki0/2iXO3VxmYxwREq0YDM+W7qzjvhhl1JonpKjDG3J4+bwlNokLLX7P0eUrtN4nVXX++Oc/BHjeohqQZ6MldWXswfb6BfilymbwARHxjwZK15dQ4DiR0LgSA9ytOR/BoRfKWBq2GS7CtqFhfYWcy4sIturD3ZXxnHHLaWnTNNhsvU3L0CChfCRR1FRoMbrYJ6ziB4TkpwGH896Iwezz+dsO1pm752BKEYo1rLoIyv2Y97b5ssj/L732ttOqN/AJg5O3/766F/9PxMk7yGdK1IrVegIPr+rWqP0s0P/pDfPc+ySt1fZVuGkytDoA7HIoWX14KbwNFTj77ZVC/piJ255OO7POHB7j/9MZL29YRtt2JpLBP19Miq3Hay0CAyp4V2kJ7C35uaumln5wZUtwZ1KZjIXKkI+sAJtIZQCBfJJ6Jv+bcQfrkc/8XlhWGqlCusFt7L9/Wz54OSxtlO6i2BHonMh61zwBNAtmSMeRZFCEuoGi/C2zyOSGVCKMDpHQ+C2BYwWygoQSQnBYlt5cK6b5sBIJ2Eo7DT2z25kuFR/6r047q/4xF1s37c5LTFJ5aWig0fi/RLt+XIP7WoPm1NGK4ZH3Ue45qHJw1mZbHhlZItSoWVl3rcqJHmkKvHUw03bF9NbZs6WMkwJrP/d3JTd3oTZOrgLtP+ZL/baeGRho02hi2++kEr+O7deD9I44h8VSww6ReZCGYRW6u97SP/a7ljil9rjaDr/gqwP+tbmL987YzBzUcIx+Ort33nC3OnEatEJ9GozB/U378K6MGwiGd8NJvXeR8tztTKXu/Ww4praa0h37IofykhrveWWZOXHAszZ/9TQWbqL9C5ygvSurRcvWXkHeJjuZ9/RJdgVJ7EZ8PBr+4zHGgy5A/8+bW9hoEOyxSPJMvY5yl0fx4ADa0pAWhITrfXJ93V7Y1XFxTHm1KLMBuRYmFLT7ygc1Tn2u/hkIHpxEVIB7K6T3TohwZzTrMyTNopu71fxNT+0hQ8EJYVpm8nOIcEo9iJQdfNMRKuqF6yD+Mh5l+On9/lgqMauOIpNFFZklFnom43kR+ebnC8WtWvYxuPlpsMh48LG2lzyzagEZywp4IskuPsy3H5j/3wEbLAZI/2YWzIa5M4FbMfX4kcusWFcw6up4u+PHRJ9Ffx8A/XQw/BuyHEGYx/8IUSiYLMFZIql4gvN74PO/hZ2OlU0qhqsueggv4dBR8n8u9FS8NaN27HsHr1gJfYLE12BpwfDcmPEfxdJErIzZocVlc/X8roJlTl6q52LbvyRMWTmL0HbkmQnzN5gAO28BGAjSlpIrdVWOSAs2tlxd05gbHsD4XAAmsdu26pz7Jgan5yOeJ47IDT8FjiH1uNRbHj4zqHHvGCaM9lHoYubZi/jV1hN9GeNX48F8fn5gMbS/9yq5/CQEo0ZUf9DeMGx47UcGDmAYeErUTOEp7MdbXpda5Vb442PrGyYMfUXtZEiu1Y40113VEBoBiFqG36Y0msUfUZlDd9C9zJHExN4B0B90B2nSa1biCI1eu+B+NmJoeI19rdK77taLZ9Ge+fgX/B0F0sclo5ow3fK+jyl1Fx0B7BzJ1rCwP9vONNSzyVw/2Nde7x6iz4gI340MxsgKJDbmFD/LlvjEff/8nzMVeNe/1wo8de2veNdMKeQyjuyUhSyLrFa+UCn5UNy9tp5PblQnrEmSDBqHYNkQJ/M8L+qemE8hmTk3wSVoSowcORNjYf9AnwtL599wJSH9XcyCA0vfeJ+an1MMvd5Urlp6Inw0M2friP0uKP04FJyt+JOk78rqStv0MQParvX53HfjrIGT9iy9EPn4/+yLSo8Tan3RLRrLyrO0yCh4s5slJBumBEx9RZVaxROJbpH73JdCBIPu9F604Q8vdSRDi6MkKUe9N/IAeGFHTgIIf2dTRZfBHc+SwnVNUD+tDFiVjrCFfSO70ynBKpTug3yhETaDvr5xTAPIO715wvr76YNCWP3NJI2r7VdJ1c0PgwE8JFKy1DgNw24UdD9iAjhRh7Xpvcv51H1WbPfH9XfpIDJPodNH28UUmCB0sm7YNEuHAS9Wevw3YIYIb62x/1JExCfk5r8qL3Kfvt5NMyCvtoTtFW43WqlEcOTpDsgl8/8HAgocQYG5L+IDE5JcqaCSukz2p8LdwDJQW44kKbXac/w8bQZPuFgEJ07kzm0K8i2k+99/kKfjnmYrDozDH0/pg2wG/SAlK3vt8/EwQ314oHef3+vIhw94Dm5jF73UvYBFo1VwrioQGKeXAekvjjHwoQsKII/CgEw3+tusyjm7rJ+JxH8HWoGJu0uC5E9KneTJtfMeBuu6FiOuV4IoQ6qrcdR33R29Xd9OJwWWErKPjGJQx7iYuWpRkreJZ88GlsQl53i45BvrJBtXd/o1XoWp0zvESUEau2ZWaeclWhhuZDq4cl759InqTLK1IiHqaAcba83vcCDwx1DBqiC2UhfwxtJU3Izly2BwemhLtiMjPBTYd89vOjBf5bf6V8pkXvfl1W/RDgCxxEo3i1WHLCN5E28AyZmFWjoUowqf1C04r5MHNYneyRdalviC9rTIB1pbBKjvoEh5wzS+Tx4Tu60Ei4Qs06AGOwTqNvOJXMGVmcCtN1g5SvmKjBhBVUh6972KLRQnC+XYogvZU5zHQxSKGuLR6Qw1ZvU89+s0lhnwpF06CaV79zZJULbz6E/lUeVAOcd6h8kHAlnQWOvmmQqrey39ZdVuV1KXMzcd6WY4sbBn5qpY9WJI1B7eyxm5Jn/Rr5O5HRNmwtfEO8LP2gxAoyQUdFfu9gaSzmUjEAM4uJesWaq/kUunAYr6ISiflBXSHvgmiGD+q95sH3zh34rX2Ksqc5yVPPp+GQe3qX35Uv00G7sHgW3AHwgpUG/paCDSPcHPx+ij7ILf0uLF6/lVPJ+2bXtHTo+RpuiDarJVlq7PW991Ttder/V8z66npM7ggn2vQiCm/VuqeonozCqtjI8vNx9Qk9Iz4V6lQ4UmItf0s6ZdUndeVVZekOtSagnE32gOiL6DOB4aymDqTMCqTF4tg5Lp3V2Iz7wnzbKn0T4b7JJ1LlXY5YCNKWk6s0vzHdfkmM38MQIRb1BzbOdZrxzww0yIaCFIZhwLGb5sbQ039+bNKr/tMCFFk0ByuRhNckLJGcjVBX0jgABWoGBexOTi0vG80tEMHPHTbRQHtiyQKkekGycOzXiUKJf7I8bpppMMVmnY/uePVNuTB79jSSDpIMODdLg/cQdh0ARLdvNx7d9DptzYKdgJjxv2FziqWT9AEYXt1qjFet1GRm9zCrJT35A3ntqIDX6FW9vWTYKlyIP29f9AVF2fnnM0WEtzjStuVjNtggIogjJvcMUGQBKSjk9SR3p/GY6vDK6wV28Qkui0q3a1HNaf7a/eY+ImMZiSQ2Bl9nJBbagaiyTMszdOGJwyloKzzVF2DVf3C/SMgpwR6imX7GQP+TFZDmaoXyOL5Uhj/DJNxaIC8HwrLjm8/UCRld9HGYHz3Y19nDDpKL7cHu9STVRDfKJHVGS5S3p25vqYb9fzN5bT9HDpbMdo84nbxkG64n3cHPH1ewHTlrjFQR34kb+uncfASDgZyB2pqGYDpWO4XctdrU2xHw/cDTYKkOhXFxVApgegMf9OeTXXChkcheEiv2EHAWepDKtg3FUjhzNFR3S/TdpsbDj3im/hL6w6AA" alt="" width="72" height="72"><b>CoreBar</b><span>Temperatura e uso da CPU e da placa de vídeo, RAM e FPS no topo da sua tela.</span><em>Baixar grátis</em></a>
 </nav>
 </div>
 <dialog id="dlg"><form method="dialog"><h2>Ajustes</h2>
   <label>Seu nome<input id="nome2" maxlength="24" autocomplete="nickname"></label>
   <div id="soHost" style="display:grid;gap:14px"><label>Senha da sala (opcional)<input id="senha" autocomplete="off" maxlength="60"></label>
   <label>Máximo de amigos<input id="limite" type="number" min="1" max="20" value="5"></label><small id="conta"></small></div>
+  <div id="soTela"><h3>Quando você transmite</h3><label>Qualidade<select class="qq" id="qualidade"></select></label><label>Motor do vídeo<select class="mm" id="motor"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><label>Se a internet apertar, priorizar<select id="foco"><option value="equilibrio">Automático</option><option value="nitidez">Nitidez (textos)</option><option value="fluidez">Fluidez (jogos)</option></select></label></div>
   <button class="roxo">Pronto</button></form></dialog>
-<dialog id="dlgTela"><form method="dialog"><h2>Mostrar minha tela</h2><label>Qualidade da transmissão<select class="qq" id="qualidade3"></select></label><small id="custo"></small><button class="roxo" id="escolheTela" type="button">Escolher a tela</button><button value="">Cancelar</button></form></dialog>
+<dialog id="dlgTela"><form method="dialog"><h2>Mostrar minha tela</h2><label>Qualidade da transmissão<select class="qq" id="qualidade3"></select></label><small id="custo"></small><label>Motor do vídeo<select class="mm"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><small>A placa de vídeo costuma ser melhor para jogos. Use o processador se ela já estiver no limite.</small><button class="roxo" id="escolheTela" type="button">Escolher a tela</button><button value="">Cancelar</button></form></dialog>
 <dialog id="dlgSair"><form method="dialog"><h2>Voltar ao início?</h2><p id="tSair"></p><button class="roxo" value="">Continuar na sala</button><button class="verm" value="sim">Sair e voltar ao início</button></form></dialog>
 <div id="nota" role="status" hidden></div>
-<div id="sons" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -225,14 +211,14 @@ document.querySelectorAll('[data-i]').forEach(e => e.outerHTML = ic(e.dataset.i)
 // ---------- Estado ----------
 const $ = id => document.getElementById(id);
 let modo = 'inicio';                    // inicio | host | convite | dentro
-let peer, sala, relogio, tentativa, anfitriao, stream, meuFluxo, ctx, ocupado = false;
+let peer, sala, relogio, tentativa, anfitriao, stream;
 const MAX_GRADE = 9;
 let grade = false, comSom = new Set(); // na grade, só estas telas tocam som
 const recebidas = new Map(), celulas = new Map(); // telas dos outros que estou assistindo: id -> {c, s, info}
-let desde = 0, silencio = false, mudoTela = false, somMeu = true, ping = null, upload = 0, superficie = '', saiu = true;
-const eu = {id: 'eu', nome: '', mic: false, tela: false, pausada: false, vendo: [], cheia: null, quero: 0, qual: 'alta'}; // quero: altura que prefiro assistir (0 = original)
-let gente = new Map(), historico = [];
-const conexoes = new Map(), saida = new Map(), entrada = new Map(), telas = new Map(), fichas = new Map(), medidores = new Map(), minis = new Map();
+let desde = 0, mudoTela = false, somMeu = true, ping = null, upload = 0, superficie = '', saiu = true;
+const eu = {id: 'eu', nome: '', tela: false, pausada: false, vendo: [], cheia: null, quero: 0, qual: 'alta'}; // quero: altura que prefiro assistir (0 = original)
+let gente = new Map();
+const conexoes = new Map(), telas = new Map(), fichas = new Map(), minis = new Map();
 const host = () => modo === 'host', naSala = () => host() || modo === 'dentro';
 const guarda = (k, v) => { try { return v === undefined ? localStorage.getItem('tela.' + k) : localStorage.setItem('tela.' + k, v); } catch { return null; } };
 const erro = t => { $('erro').textContent = t || ''; $('erro').hidden = !t; };
@@ -259,7 +245,7 @@ function topo() {
   $('selo').hidden = !(naSala() && v);
   $('sub').textContent = conectando || (!naSala() ? 'Transmissão de tela entre amigos' : `${tempo()}  •  ${n} ${n === 1 ? 'amigo' : 'amigos'} na sala` + (t > 1 ? `  •  ${t} telas ao vivo` : ''));
   const agora = !v || grade ? '' : v.id === eu.id ? (envio ? `Saindo em ${envio[0]}p ${envio[1]}fps` : q().nome) : recebidas.get(v.id)?.info ? 'Chegando em ' + recebidas.get(v.id).info : '';
-  $('saude').textContent = [agora, ping === null ? '' : `Ping ${ping} ms`, agora ? '' : tamanho(), eu.tela ? `Upload ${upload.toLocaleString('pt-BR', {maximumFractionDigits: 1})} Mbps` : '', eu.tela && envio && captado !== null ? `Captura ${captado} fps` : '', eu.tela && envio && compressor ? 'Compressão: ' + compressor : '', viaRelay ? 'Conexão indireta' : '', ...dele(v), !eu.tela && pesado >= 3 ? 'Este aparelho não está dando conta do vídeo' : '', eu.tela && limitado ? (limitado === 'cpu' ? 'Processador no limite: diminua a qualidade' : 'Internet no limite: diminua a qualidade') : ''].filter(Boolean).join('  •  ') || 'Conectado';
+  $('saude').textContent = [agora, ping === null ? '' : `Ping ${ping} ms`, agora ? '' : tamanho(), eu.tela ? `Upload ${upload.toLocaleString('pt-BR', {maximumFractionDigits: 1})} Mbps` : '', eu.tela && envio && captado !== null ? `Captura ${captado} fps` : '', eu.tela && envio && compressor ? 'Motor: ' + compressor : '', eu.tela && envio && motor() === 'gpu' && compressor === 'processador' ? 'O navegador não liberou a placa de vídeo' : '', viaRelay ? 'Conexão indireta' : '', ...dele(v), !eu.tela && pesado >= 3 ? 'Este aparelho não está dando conta do vídeo' : '', eu.tela && limitado ? (limitado === 'cpu' ? 'Processador no limite: diminua a qualidade' : 'Internet no limite: diminua a qualidade') : ''].filter(Boolean).join('  •  ') || 'Conectado';
 }
 const tamanho = () => { const v = !grade && celulas.get(eu.vendo[0])?.v; return v?.videoWidth ? `Tela ${v.videoWidth}×${v.videoHeight}` : ''; };
 const bt = (id, i, t, on = true) => { $(id).innerHTML = ic(i) + t; $(id).classList.toggle('off', !on); $(id).setAttribute('aria-pressed', on); };
@@ -267,29 +253,25 @@ function pinta() {
   const s = naSala(), v = s ? vista() : null, minha = !grade && v?.id === eu.id, ini = modo === 'inicio';
   $('cartao').hidden = s || !!conectando; $('palco').classList.toggle('livre', !$('cartao').hidden);
   $('pe').hidden = $('baixo').hidden = !s;
-  for (const id of ['gVoz', 'convite', 'convidar', 'mudoTudo', 'encerrar']) $(id).hidden = !s;
-  $('gTelas').hidden = $('gQ').hidden = !(podeTela && (s || ini));
+  for (const id of ['convite', 'convidar', 'encerrar']) $(id).hidden = !s;
+  $('gTelas').hidden = !(podeTela && (s || ini)); $('soTela').style.display = podeTela && (s || ini) ? 'grid' : 'none';
   $('encerrar').innerHTML = ic('sair') + (host() ? 'Encerrar sala' : 'Sair da sala');
   $('soHost').style.display = host() || ini ? 'grid' : 'none';
-  $('lado').hidden = !s && !ini;
-  $('msgs').hidden = $('fChat').hidden = $('fichas').hidden = !s; $('semSala').hidden = s; $('dicaT').hidden = !(s && aoVivo().some(p => !vejo(p.id)) && !(grade && aoVivo().length < 2)); $('dicaT').textContent = grade ? 'Clique nas telas ao vivo para colocar ou tirar da grade.' : 'Clique em uma tela ao vivo para assistir.';
+  $('fichas').hidden = !s; $('semSala').hidden = s; $('dicaT').hidden = !(s && aoVivo().some(p => !vejo(p.id)) && !(grade && aoVivo().length < 2)); $('dicaT').textContent = grade ? 'Clique nas telas ao vivo para colocar ou tirar da grade.' : 'Clique em uma tela ao vivo para assistir.';
   const conv = modo === 'convite';
   $('cT').textContent = conv ? 'Você foi convidado para a sala' : 'Mostre sua tela para os amigos';
-  $('cP').textContent = conv ? 'Coloque seu nome e entre. Seu microfone começa desligado, e você também pode mostrar a sua tela.' : 'Escolha o que mostrar e mande o link. Na sala, todos podem mostrar a própria tela.';
-  $('ir').innerHTML = conv ? 'Entrar na sala' : ic('tela') + 'Transmitir minha tela'; $('ou').hidden = conv; $('lQ').hidden = conv; opcoesQuero(v);
+  $('cP').textContent = conv ? 'Coloque seu nome e entre. Você também pode mostrar a sua tela.' : 'Escolha o que mostrar e mande o link. Na sala, todos podem mostrar a própria tela.';
+  $('ir').innerHTML = conv ? 'Entrar na sala' : ic('tela') + 'Transmitir minha tela'; $('ou').hidden = conv; $('lQ').hidden = $('lM').hidden = conv || !podeTela; opcoesQuero(v);
   telasNoPalco(s);
   const a = conectando || (s && !v ? 'Ninguém está mostrando a tela agora' : '');
   $('aviso').hidden = !a; $('avisoT').textContent = a;
   $('parar').hidden = !podeTela; $('parar').className = eu.tela ? 'verm' : 'roxo';
   $('parar').innerHTML = eu.tela ? ic('x') + 'Parar minha tela' : ic('tela') + 'Mostrar minha tela';
-  bt('bMic', eu.mic ? 'mic' : 'micx', 'Microfone', eu.mic);
   const temSom = PREVIA || !!stream?.getAudioTracks().length, som = minha ? somMeu && temSom : !mudoTela;
   bt('bSom', som ? 'som' : 'somx', minha ? (temSom ? 'Enviar som' : 'Tela sem som') : 'Som', som); $('bSom').disabled = !v || minha && !temSom;
   bt('bPausa', eu.pausada ? 'play' : 'pausa', eu.pausada ? 'Continuar' : 'Pausar'); $('bPausa').hidden = !eu.tela;
   $('vol').hidden = !v || minha; bt('bGrade', grade ? 'tela' : 'grade', grade ? 'Uma tela' : 'Grade'); $('bGrade').disabled = !grade && aoVivo().length < 2;
   bt('bCheia', 'cheia', grade ? 'Grade cheia' : 'Tela cheia'); $('bCheia').disabled = !v;
-  $('mudoTudo').innerHTML = ic(silencio ? 'somx' : 'som'); $('mudoTudo').classList.toggle('off', silencio); $('mudoTudo').setAttribute('aria-pressed', silencio);
-  $('canal').classList.toggle('on', eu.mic); $('canal').querySelector('small').textContent = eu.mic ? 'Falando' : 'Falar';
   avatar($('meuAv'), eu.nome || 'Z');
   document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', eu.tela && b.textContent.trim() === superficie));
   document.querySelectorAll('#previa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === (modo === 'dentro' && grade ? 'grade' : modo)));
@@ -351,91 +333,27 @@ async function telaCheia(el, v) {
 }
 document.addEventListener('fullscreenchange', () => { const id = document.fullscreenElement?.dataset.id || null; if (eu.cheia !== id) { eu.cheia = id; if (naSala()) avisaEstado(); } pinta(); });
 function pessoas() {
-  for (const [id, f] of fichas) if (!gente.has(id)) { f.li.remove(); f.row.remove(); fichas.delete(id); minis.delete(id); }
+  for (const [id, f] of fichas) if (!gente.has(id)) { f.li.remove(); fichas.delete(id); minis.delete(id); }
   for (const p of gente.values()) {
     let f = fichas.get(p.id);
     if (!f) {
-      f = {li: cria('li'), foto: cria('button', 'foto'), l: cria('span'), v: cria('img'), s: cria('b', '', 'Ao vivo'), n: cria('span', 'n'), row: cria('li'), av: cria('span', 'av'), n2: cria('span', 'n'), m: cria('span')};
-      f.v.alt = ''; f.foto.type = 'button'; f.foto.onclick = () => assiste(p.id); f.foto.append(f.l, f.v, f.s); f.li.append(f.foto, f.n); f.row.append(f.av, f.n2, f.m);
+      f = {li: cria('li'), foto: cria('button', 'foto'), l: cria('span'), v: cria('img'), s: cria('b', '', 'Ao vivo'), n: cria('span', 'n')};
+      f.v.alt = ''; f.foto.type = 'button'; f.foto.onclick = () => assiste(p.id); f.foto.append(f.l, f.v, f.s); f.li.append(f.foto, f.n);
       if (host() && p.id !== eu.id) {
         const x = cria('button', 'ico'); x.innerHTML = ic('x'); f.x = x;
-        x.onclick = () => { const c = [...conexoes.values()].find(c => c.id === p.id); if (c) tira(c, 'removido'); else if (PREVIA) { gente.delete(p.id); escolhe(); pinta(); } }; f.row.append(x);
+        x.onclick = () => { const c = [...conexoes.values()].find(c => c.id === p.id); if (c) tira(c, 'removido'); else if (PREVIA) { gente.delete(p.id); escolhe(); pinta(); } }; f.li.append(x);
       }
-      fichas.set(p.id, f); $('fichas').append(f.li); $('vozes').append(f.row);
+      fichas.set(p.id, f); $('fichas').append(f.li);
     }
     const nome = p.nome + (p.id === eu.id ? ' (você)' : ''), mini = p.tela && minis.get(p.id);
-    f.l.textContent = [...p.nome][0].toUpperCase(); f.foto.style.background = cor(p.nome); avatar(f.av, p.nome); f.n.textContent = f.n2.textContent = nome;
+    f.l.textContent = [...p.nome][0].toUpperCase(); f.foto.style.background = cor(p.nome); f.n.textContent = nome;
     f.x?.setAttribute('aria-label', 'Remover ' + p.nome);
-    f.m.innerHTML = ic(p.mic ? 'mic' : 'micx'); f.m.className = p.mic ? '' : 'off'; f.m.title = p.mic ? 'Microfone ligado' : 'Microfone desligado';
     f.foto.disabled = !p.tela; f.s.hidden = !p.tela; f.foto.setAttribute('aria-pressed', !!p.tela && vejo(p.id));
     f.foto.setAttribute('aria-label', p.tela ? 'Assistir à tela de ' + p.nome : p.nome + ' não está mostrando a tela');
     f.v.hidden = !mini; if (mini && f.v.src !== mini) f.v.src = mini;
   }
 }
-function mensagem(m) {
-  const li = cria('li', m.sis ? 'sis' : m.id === eu.id ? 'eu' : '');
-  if (m.sis) li.textContent = m.texto;
-  else { const d = cria('div'); if (m.id !== eu.id) { li.append(avatar(cria('span', 'av'), m.nome)); d.append(cria('div', 'q', m.nome)); } d.append(cria('div', 'b', m.texto)); li.append(d); }
-  const l = $('msgs'), fim = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
-  l.append(li); while (l.children.length > 300) l.firstChild.remove(); if (fim || m.id === eu.id) l.scrollTop = l.scrollHeight;
-}
-
-// ---------- Voz (cada pessoa manda a sua para as outras) ----------
-function falaCom(id) {
-  const velha = saida.get(id); saida.delete(id);
-  if (meuFluxo && peer && id !== eu.id) {
-    const c = peer.call(id, meuFluxo, {metadata: {tipo: 'voz'}});
-    if (c) {
-      saida.set(id, c); const pc = c.peerConnection;
-      pc?.addEventListener('connectionstatechange', () => { if (saida.get(id) === c && pc.connectionState === 'failed') setTimeout(() => saida.get(id) === c && gente.has(id) && falaCom(id), 2000); });
-    }
-  }
-  velha?.close();
-}
-function calaEntrada(id) { const e = entrada.get(id); if (!e) return; entrada.delete(id); medidores.delete(id); e.a.remove(); e.a.srcObject = null; e.c.close(); }
-async function chegouVoz(c) {
-  const meu = peer; for (let i = 0; i < 25 && !gente.has(c.peer); i++) await new Promise(r => setTimeout(r, 200));
-  if (peer !== meu || !gente.has(c.peer)) return c.close();
-  c.on('stream', s => {
-    if (entrada.get(c.peer)?.c === c) return pessoas();
-    calaEntrada(c.peer);
-    const a = cria('audio'); a.autoplay = true; a.srcObject = s; a.muted = silencio; $('sons').append(a); a.play().catch(() => {});
-    entrada.set(c.peer, {c, s, a}); mede(c.peer, s); pessoas();
-  });
-  c.on('close', () => { if (entrada.get(c.peer)?.c === c) { calaEntrada(c.peer); pessoas(); } });
-  c.answer();
-}
-function mede(id, s) {
-  medidores.delete(id); if (!s.getAudioTracks().length) return;
-  try { ctx ??= new AudioContext(); ctx.resume(); const n = ctx.createAnalyser(); n.fftSize = 512; const f = ctx.createMediaStreamSource(s); f.connect(n); medidores.set(id, {n, f, d: new Uint8Array(512)}); } catch {}
-}
-setInterval(() => { for (const [id, f] of fichas) {
-  const m = medidores.get(id); let on = false;
-  if (m && gente.get(id)?.mic) { m.n.getByteTimeDomainData(m.d); on = m.d.some(v => Math.abs(v - 128) > 8); }
-  if (!PREVIA) { f.li.classList.toggle('fala', on); f.row.classList.toggle('fala', on); }
-} }, 200);
-function trocaFluxo(faixas) {
-  meuFluxo = faixas.length ? new MediaStream(faixas) : null;
-  if (meuFluxo) mede(eu.id, meuFluxo); else medidores.delete(eu.id);
-  for (const id of gente.keys()) if (id !== eu.id) falaCom(id);
-}
-async function microfone() {
-  if (PREVIA) { eu.mic = !eu.mic; return avisaEstado(); }
-  if (ocupado || !naSala()) return; ocupado = true; erro();
-  try {
-    const t = meuFluxo?.getAudioTracks()[0];
-    if (t) eu.mic = t.enabled = !eu.mic;
-    else {
-      const s = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
-      if (!naSala()) return s.getTracks().forEach(t => t.stop());
-      const nova = s.getAudioTracks()[0]; nova.onended = () => { eu.mic = false; trocaFluxo([]); avisaEstado(); };
-      eu.mic = true; trocaFluxo([nova]);
-    }
-    avisaEstado();
-  } catch (x) { erro(x.name === 'NotAllowedError' ? 'O microfone está bloqueado. Libere no cadeado ao lado do endereço do site.' : 'O microfone não foi encontrado ou está em uso.'); }
-  finally { ocupado = false; }
-}
-const estadoMeu = () => ({nome: eu.nome, mic: eu.mic, tela: eu.tela, pausada: eu.pausada, vendo: eu.vendo, cheia: eu.cheia, quero: eu.quero, qual: eu.qual});
+const estadoMeu = () => ({nome: eu.nome, tela: eu.tela, pausada: eu.pausada, vendo: eu.vendo, cheia: eu.cheia, quero: eu.quero, qual: eu.qual});
 function avisaEstado() {
   if (gente.has(eu.id)) gente.set(eu.id, {...gente.get(eu.id), ...eu});
   if (!PREVIA) { if (host()) difunde(); else if (anfitriao?.open) anfitriao.send({t: 'estado', ...estadoMeu()}); }
@@ -443,23 +361,21 @@ function avisaEstado() {
 }
 function atualizaGente(lista) {
   let novaNaGrade = false; const antes = gente; gente = new Map(lista.map(p => [p.id, p.id === eu.id ? {...p, ...eu} : p]));
-  for (const id of antes.keys()) if (!gente.has(id)) { saida.get(id)?.close(); saida.delete(id); calaEntrada(id); }
+  for (const id of antes.keys()) if (!gente.has(id)) diags.delete(id);
   for (const p of gente.values()) {
     if (p.id === eu.id) continue;
-    if (!saida.has(p.id) && meuFluxo) falaCom(p.id);
     if (p.tela && antes.size && !antes.get(p.id)?.tela && eu.vendo.length && !vejo(p.id)) { nota(p.nome + ' começou a mostrar a tela'); if (grade && eu.vendo.length < MAX_GRADE) { eu.vendo = [...eu.vendo, p.id]; novaNaGrade = true; } }
   }
   mandaTelas(); if (escolhe() || novaNaGrade) avisaEstado();
 }
 function limpaSala() {
   clearTimeout(tentativa); clearInterval(relogio);
-  for (const m of [saida, telas]) { m.forEach(c => c.close()); m.clear(); }
-  [...entrada.keys()].forEach(calaEntrada); gente = new Map(); minis.clear(); diags.clear(); viaRelay = false;
+  telas.forEach(c => c.close()); telas.clear(); compressor = ''; gente = new Map(); minis.clear(); diags.clear(); viaRelay = false;
   const p = peer; peer = null; anfitriao = null; recebidas.forEach(x => x.c.close()); recebidas.clear(); ping = null; upload = 0; envio = captado = null; pesado = 0; limitado = limite1 = ''; setTimeout(() => p?.destroy(), 500);
 }
 function soltaAparelhos() {
-  for (const s of [meuFluxo, stream]) s?.getTracks().forEach(t => t.stop());
-  meuFluxo = stream = null; medidores.clear(); eu.mic = eu.tela = eu.pausada = false; eu.vendo = []; eu.cheia = null; grade = false;
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null; eu.tela = eu.pausada = false; eu.vendo = []; eu.cheia = null; grade = false;
 }
 
 // ---------- Telas (só recebe o vídeo quem está assistindo àquela tela) ----------
@@ -484,12 +400,15 @@ async function ajusta(c) {
 }
 const foco = () => $('foco').value;
 const dica = () => { const t = stream?.getVideoTracks()[0]; if (t) t.contentHint = foco() === 'nitidez' ? 'detail' : 'motion'; };
-// Escolhe a compressão: H264 pela placa de vídeo é leve para quem envia e para quem assiste; AV1 e VP9 são mais nítidos e mais pesados, só no modo Nitidez
+// Escolhe o motor do vídeo: automático usa a placa de vídeo se o navegador disser que ela dá conta
+const motor = () => $('motor').value;
 let ordem = [];
 async function escolheCodec() {
   const usa = async tipo => { try { const w = Math.round(q().h * 16 / 9); return (await navigator.mediaCapabilities.encodingInfo({type: 'webrtc', video: {contentType: tipo, width: w, height: q().h, bitrate: q().mbps * 1e6, framerate: q().fps}})).powerEfficient; } catch { return false; } };
   const [av1, h264] = await Promise.all([usa('video/AV1'), usa('video/H264;level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e02a')]);
-  const n = foco() === 'nitidez', nova = n && av1 ? ['AV1', 'H264'] : h264 ? ['H264'] : n && q().fps <= 30 ? ['VP9'] : [];
+  const n = foco() === 'nitidez';          // o navegador decide sozinho: na prática H264 e AV1 vão para a placa de vídeo, e VP8 e VP9 para o processador
+  const gpu = n && av1 ? ['AV1', 'H264'] : ['H264'], cpu = n && q().fps <= 30 ? ['VP9', 'VP8'] : ['VP8'];
+  const nova = motor() === 'gpu' ? gpu : motor() === 'cpu' ? cpu : h264 || n && av1 ? gpu : cpu;
   const mudou = nova.join() !== ordem.join(); ordem = nova; if (mudou && stream) [...telas.keys()].forEach(ligaTela);
 }
 function poeCodec(sdp) {                 // coloca os formatos preferidos na frente; quem não aceitar usa o próximo
@@ -601,26 +520,25 @@ async function medeRede() {
 
 // ---------- Quem abre a sala ----------
 function abreSala() {
-  modo = 'host'; historico = []; $('msgs').replaceChildren();
+  modo = 'host';
   sala = Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
   eu.id = PREFIXO + sala; eu.vendo = [eu.id]; desde = Date.now(); $('link').textContent = 'Criando a sala…'; $('copiar').disabled = $('convidar').disabled = true;
   const meu = peer = new Peer(eu.id, REDE);
   peer.on('open', () => { if (peer !== meu) return; $('link').textContent = location.href.split('#')[0] + '#' + sala; $('copiar').disabled = $('convidar').disabled = false; erro(); });
   peer.on('connection', chegou);
-  peer.on('call', c => c.metadata?.tipo === 'voz' ? chegouVoz(c) : chegouTela(c));
+  peer.on('call', c => chegouTela(c));
   peer.on('disconnected', () => setTimeout(() => peer === meu && !meu.destroyed && meu.reconnect(), 2000));
   peer.on('error', e => { if (peer !== meu || e.type === 'peer-unavailable') return; if (e.type === 'unavailable-id') { meu.destroy(); return abreSala(); } erro('Sem contato com o serviço de conexão. Verifique sua internet; quem já está na sala continua vendo.'); });
   clearInterval(relogio); relogio = setInterval(medeRede, 2000); difunde(); pinta();
 }
 const manda = m => conexoes.forEach(p => p.conn.open && p.conn.send(m));
 function difunde() {
-  const lista = [{...eu, host: true}, ...[...conexoes.values()].map(({id, nome, mic, tela, pausada, vendo, cheia, quero, qual}) => ({id, nome, mic, tela, pausada, vendo, cheia, quero, qual}))];
+  const lista = [{...eu, host: true}, ...[...conexoes.values()].map(({id, nome, tela, pausada, vendo, cheia, quero, qual}) => ({id, nome, tela, pausada, vendo, cheia, quero, qual}))];
   manda({t: 'lista', gente: lista, ha: Date.now() - desde}); atualizaGente(lista);
 }
-function publica(m) { historico.push(m); if (historico.length > 50) historico.shift(); mensagem(m); manda({t: 'chat', m}); }
-const dados = m => ({nome: limpaNome(m.nome), mic: !!m.mic, tela: !!m.tela, pausada: !!m.pausada, vendo: (Array.isArray(m.vendo) ? m.vendo : []).filter(x => typeof x === 'string').slice(0, MAX_GRADE).map(x => x.slice(0, 80)), cheia: typeof m.cheia === 'string' ? m.cheia.slice(0, 80) : null, quero: TAXA[m.quero] ? +m.quero : 0, qual: Object.hasOwn(QUALIDADES, m.qual) ? m.qual : null});
+function publica(texto) { nota(texto); manda({t: 'nota', texto}); }
+const dados = m => ({nome: limpaNome(m.nome), tela: !!m.tela, pausada: !!m.pausada, vendo: (Array.isArray(m.vendo) ? m.vendo : []).filter(x => typeof x === 'string').slice(0, MAX_GRADE).map(x => x.slice(0, 80)), cheia: typeof m.cheia === 'string' ? m.cheia.slice(0, 80) : null, quero: TAXA[m.quero] ? +m.quero : 0, qual: Object.hasOwn(QUALIDADES, m.qual) ? m.qual : null});
 function chegou(conn) {
-  let livres = 8, ult = 0;
   conn.on('data', m => {
     const p = conexoes.get(conn);
     if (m?.t === 'oi' && !p) {
@@ -628,13 +546,9 @@ function chegou(conn) {
       if (s && m.senha !== s) return void setTimeout(() => conn.open && conn.send({t: 'senha', errada: !!m.senha}), m.senha ? 1500 : 0);
       if (conexoes.size >= limite()) return conn.send({t: 'cheia'});
       const n = {conn, id: conn.peer, ...dados(m)};
-      conexoes.set(conn, n); conn.send({t: 'ok', historico}); difunde(); publica({sis: true, texto: n.nome + ' entrou na sala'}); minis.forEach((d, id) => conn.send({t: 'mini', id, d})); pinta();
+      conexoes.set(conn, n); publica(n.nome + ' entrou na sala'); conn.send({t: 'ok'}); difunde(); minis.forEach((d, id) => conn.send({t: 'mini', id, d})); pinta();
     } else if (p && m?.t === 'estado') { Object.assign(p, dados(m)); difunde(); pinta(); }
     else if (p?.tela && m?.t === 'mini' && miniBoa(m.d)) { minis.set(p.id, m.d); diags.set(p.id, limpaDiag(m.x)); manda({t: 'mini', id: p.id, d: m.d, x: diags.get(p.id)}); pessoas(); }
-    else if (p && m?.t === 'chat') {
-      const a = Date.now(); livres = Math.min(8, livres + (a - ult) / 1000); ult = a; if (livres < 1) return; livres--;
-      const texto = String(m.texto || '').trim().slice(0, 500); if (texto) publica({id: p.id, nome: p.nome, texto});
-    }
   });
   conn.on('close', () => { const p = conexoes.get(conn); if (p) tira(p); });
 }
@@ -642,7 +556,7 @@ function tira(p, msg) {
   if (!conexoes.delete(p.conn)) return;
   try { if (msg) p.conn.send({t: msg}); } catch {}
   setTimeout(() => p.conn.close(), 300); if (!host()) return;
-  difunde(); publica({sis: true, texto: p.nome + ' saiu da sala'}); pinta();
+  difunde(); publica(p.nome + ' saiu da sala'); pinta();
 }
 function encerra() {
   if (PREVIA) return demo('inicio');
@@ -668,15 +582,15 @@ function entra() {
       if (m?.t === 'fim') fora('A sala foi encerrada.');
       if (m?.t === 'ok') {
         clearTimeout(tentativa); conectando = ''; modo = 'dentro'; $('link').textContent = location.href; $('copiar').disabled = $('convidar').disabled = false;
-        $('msgs').replaceChildren(); m.historico.forEach(mensagem); clearInterval(relogio); relogio = setInterval(medeRede, 2000); pinta();
+        clearInterval(relogio); relogio = setInterval(medeRede, 2000); pinta();
       }
       if (m?.t === 'lista') { desde = Date.now() - m.ha; atualizaGente(m.gente); pinta(); }
       if (m?.t === 'mini' && miniBoa(m.d)) { minis.set(m.id, m.d); diags.set(m.id, limpaDiag(m.x)); pessoas(); }
-      if (m?.t === 'chat') mensagem(m.m);
+      if (m?.t === 'nota') nota(String(m.texto || '').slice(0, 80));
     }));
     c.on('close', vale(() => denovo('A conexão caiu. Tentando de novo…')));
   }));
-  peer.on('call', vale(c => c.metadata?.tipo === 'voz' ? chegouVoz(c) : chegouTela(c)));
+  peer.on('call', vale(c => chegouTela(c)));
   peer.on('disconnected', () => setTimeout(() => peer === meu && !meu.destroyed && meu.reconnect(), 2000));
   peer.on('error', vale(e => {
     if (e.type === 'peer-unavailable') { if (modo !== 'dentro') denovo('A sala ainda não está aberta. Aguardando…'); }
@@ -692,6 +606,8 @@ seletores.slice(0).forEach(e => { if (e.id !== 'qualidade') e.onchange = () => {
 eu.quero = TAXA[guarda('quero')] ? +guarda('quero') : 0;
 $('quero').onchange = () => { eu.quero = +$('quero').value; guarda('quero', eu.quero); avisaEstado(); };
 const conta = () => $('conta').textContent = `Com ${limite()} ${limite() > 1 ? 'amigos' : 'amigo'}, sua internet precisa de até ${limite() * q().mbps} Mbps de upload se todos assistirem à sua tela.`;
+const motores = [...document.querySelectorAll('.mm')], igualaM = v => motores.forEach(e => e.value = v); igualaM(['gpu', 'cpu'].includes(guarda('motor')) ? guarda('motor') : 'auto');
+motores.forEach(e => e.onchange = async () => { igualaM(e.value); guarda('motor', e.value); compressor = ''; await escolheCodec(); });
 $('foco').value = ['nitidez', 'fluidez'].includes(guarda('foco')) ? guarda('foco') : 'equilibrio';
 $('foco').onchange = async () => { guarda('foco', foco()); dica(); await escolheCodec(); telas.forEach(ajusta); };
 $('qualidade').onchange = async () => {
@@ -707,7 +623,6 @@ $('cartao').onsubmit = e => {
   e.preventDefault(); erro(); if (!$('nome').value.trim()) { $('nome').focus(); return erro('Coloque seu nome para os amigos saberem quem é.'); }
   mudaNome($('nome').value); if (modo === 'inicio') return mostraTela('monitor');
   if (PREVIA) return demo('dentro'); if (!self.Peer) return erro('Não foi possível carregar o serviço de conexão. Recarregue a página.');
-  try { ctx ??= new AudioContext(); ctx.resume(); } catch {}
   saiu = false; entra();
 };
 $('irSala').onclick = () => { erro(); if (PREVIA) return demo('dentro'); const c = leCodigo($('codigo').value); if (!c) return erro('Esse link ou código não parece completo.'); location.hash = c; };
@@ -716,13 +631,11 @@ document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (modo 
 $('parar').onclick = () => eu.tela ? paraTela() : $('dlgTela').showModal();
 $('escolheTela').onclick = () => { $('dlgTela').close(); mostraTela('monitor'); };
 $('bGrade').onclick = alternaGrade;
-$('bMic').onclick = $('canal').onclick = microfone;
 const faixasMinhas = () => { stream?.getVideoTracks().forEach(t => t.enabled = !eu.pausada); stream?.getAudioTracks().forEach(t => t.enabled = somMeu && !eu.pausada); };
 $('bSom').onclick = () => { if (!grade && eu.vendo[0] === eu.id) { somMeu = !somMeu; faixasMinhas(); } else mudoTela = !mudoTela; pinta(); };
 $('bPausa').onclick = () => { eu.pausada = !eu.pausada; faixasMinhas(); avisaEstado(); };
 $('bCheia').onclick = () => { const c = celulas.get(eu.vendo[0]); if (grade) telaCheia($('palco'), c?.v); else if (c) telaCheia(c.el, c.v); };
 $('vol').oninput = () => { mudoTela = false; pinta(); };
-$('mudoTudo').onclick = () => { silencio = !silencio; entrada.forEach(e => e.a.muted = silencio); nota(silencio ? 'Vozes silenciadas' : 'Vozes ligadas'); pinta(); };
 $('copiar').onclick = $('convidar').onclick = async () => { try { await navigator.clipboard.writeText($('link').textContent); nota('Link copiado. Mande para os amigos!'); } catch { getSelection().selectAllChildren($('link')); nota('Selecionei o link: copie com Ctrl+C'); } };
 function sai() { if (host()) return encerra(); if (PREVIA) return demo('inicio'); fora('', 'inicio'); sala = null; eu.id = 'eu'; history.replaceState(null, '', location.pathname + location.search); }
 $('encerrar').onclick = sai;
@@ -733,14 +646,6 @@ $('marca').onclick = $('mini').onclick = () => {
 $('dlgSair').onclose = () => { if ($('dlgSair').returnValue === 'sim' && naSala()) { sai(); scrollTo(0, 0); } };
 $('ajustes').onclick = () => { $('nome2').value = eu.nome || $('nome').value; conta(); $('dlg').showModal(); };
 $('dlg').onclose = () => { if (!$('nome2').value.trim()) return; mudaNome($('nome2').value); $('nome').value = eu.nome; avisaEstado(); };
-$('emojis').innerHTML = [...'😂😍👍👏🔥🎉😮😢😎🤔👀❤'].map(e => `<button type="button">${e}</button>`).join('');
-$('emojis').onclick = e => { if (e.target.tagName !== 'BUTTON') return; $('texto').value += e.target.textContent; $('emojis').hidden = true; $('texto').focus(); };
-$('bEmoji').onclick = () => $('emojis').hidden = !$('emojis').hidden;
-$('fChat').onsubmit = e => {
-  e.preventDefault(); const texto = $('texto').value.trim(); if (!texto) return; $('emojis').hidden = true;
-  if (PREVIA) mensagem({id: eu.id, nome: eu.nome, texto}); else if (host()) publica({id: eu.id, nome: eu.nome, texto}); else if (anfitriao?.open) anfitriao.send({t: 'chat', texto}); else return;
-  $('texto').value = '';
-};
 setInterval(topo, 1000);
 addEventListener('beforeunload', e => { if ((host() || eu.tela) && !PREVIA) e.preventDefault(); });
 addEventListener('pagehide', () => peer?.destroy());
@@ -765,14 +670,13 @@ function exemplo(id) {
 }
 function demo(m) {
   if (m === 'grade') { demo('dentro'); return alternaGrade(); }
-  erro(); conectando = ''; modo = m; eu.id = 'eu'; eu.nome ||= 'Leandro'; eu.mic = m !== 'inicio'; eu.pausada = false; eu.tela = m === 'host'; grade = false; mudoTela = false; fichas.forEach(f => { f.li.remove(); f.row.remove(); }); fichas.clear(); $('msgs').replaceChildren();
+  erro(); conectando = ''; modo = m; eu.id = 'eu'; eu.nome ||= 'Leandro'; eu.pausada = false; eu.tela = m === 'host'; grade = false; mudoTela = false; fichas.forEach(f => f.li.remove()); fichas.clear();
   if (m === 'inicio') { gente = new Map(); eu.vendo = []; return pinta(); }
   const h = m === 'host', n = ['Leo', 'Julia', 'Pedro', 'Mariana', 'Lucas'];
-  gente = new Map([['eu', {...eu, host: h}], ...n.map((x, i) => [x, {id: x, nome: x, mic: i !== 3, tela: x === 'Leo' || x === 'Mariana', qual: x === 'Leo' ? 'alta' : 'jogo', host: !h && !i}])]);
+  gente = new Map([['eu', {...eu, host: h}], ...n.map((x, i) => [x, {id: x, nome: x, tela: x === 'Leo' || x === 'Mariana', qual: x === 'Leo' ? 'alta' : 'jogo', host: !h && !i}])]);
   eu.vendo = [h ? 'eu' : 'Leo']; ['eu', 'Leo', 'Mariana'].forEach(id => { exemplo(id); }); superficie = 'Tela inteira'; desde = Date.now() - 5055000; ping = 14; upload = 5 * q().mbps; recebidas.set('Leo', {info: '1080p 60fps', c: {close() {}}}).set('Mariana', {info: '1080p 60fps', c: {close() {}}});
   $('link').textContent = 'corestreaming.github.io/#k7m2q9'; $('copiar').disabled = $('convidar').disabled = false;
-  [['Leo', 'Caramba, tá rodando super liso!'], ['Mariana', 'Abri a minha também, olha lá'], ['eu', 'Boa, vou ver a sua'], ['Julia', 'Tá ficando animal'], ['Pedro', 'kkkkk boa!']].forEach(([id, texto]) => mensagem({id, nome: id, texto}));
-  pinta(); fichas.get('Leo').li.classList.add('fala'); fichas.get('Leo').row.classList.add('fala');
+  pinta();
 }
 
 // ---------- Abertura ----------
