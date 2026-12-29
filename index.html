@@ -51,7 +51,7 @@ label{display:grid;gap:6px;font-weight:500}
 #topo .t{flex:1 1 200px}#topo h1{font-size:18px;font-weight:600;line-height:1.3;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #selo{background:var(--verm);font-size:13px;font-weight:700;border-radius:6px;padding:2px 9px}
 #sub{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
-#topo .b{display:flex;align-items:center;gap:4px}
+#topo .b{display:flex;align-items:center;gap:4px}#doar{background:#e0407a;color:#fff;border-color:transparent;font-weight:600}#doar:hover{background:#ef5a8d}.cabB{display:flex;gap:8px}@keyframes gira{to{transform:rotate(360deg)}}#vAtualizar.girando svg{animation:gira .8s linear}
 @media(min-width:1080px){
  body{height:100%;display:flex;flex-direction:column}
  #app{flex:1;min-height:0;grid-template:"marca topo topo" 76px "lado meio papo" minmax(0,1fr)/232px minmax(0,1fr) 270px}
@@ -118,7 +118,7 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
   <div id="novo" role="status" hidden><span id="novoT"></span><button id="novoB">Atualizar agora</button></div>
   <p id="erro" role="alert" hidden></p>
   <section id="vivo" aria-labelledby="vT" hidden>
-    <div class="cab"><h2 id="vT">Salas ao vivo</h2><button id="vVolta"><i data-i="esq"></i><span>Voltar</span></button></div>
+    <div class="cab"><h2 id="vT">Salas ao vivo</h2><div class="cabB"><button id="vAtualizar" aria-label="Atualizar lista de salas"><i data-i="atualizar"></i><span>Atualizar</span></button><button id="vVolta"><i data-i="esq"></i><span>Voltar</span></button></div></div>
     <label for="busca" style="position:absolute;clip-path:inset(50%)">Buscar sala</label><input id="busca" type="search" autocomplete="off" placeholder="Buscar por nome ou descrição">
     <p id="vMsg" role="status"></p><ul id="vLista"></ul>
     <p class="vp">As salas públicas são de responsabilidade de quem transmite. <a href="termos.html#denuncias" target="_blank" rel="noopener">Denunciar uma sala</a></p>
@@ -173,7 +173,7 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
 <style>
 #lado{grid-area:lado;background:var(--pn);border-top:1px solid var(--line);padding:18px 16px;display:grid;gap:20px;align-content:start}
 #lado .op{width:100%;justify-content:flex-start;background:none;border-color:transparent;font-weight:500;padding:0 10px}#lado .op:hover:not(:disabled),#lado .op.on{background:var(--pn2)}
-#visitas{text-align:center;color:var(--soft);font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}#visitas b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+#status{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#visitas,#online{display:flex;align-items:center;gap:5px;color:var(--soft);font-size:13px;border:1px solid var(--line);border-radius:10px;padding:7px 10px}#visitas b,#online b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}#online .pt{width:8px;height:8px;border-radius:50%;background:#43d17a;box-shadow:0 0 0 3px rgba(67,209,122,.25)}
 #banner{display:grid;justify-items:center;text-align:center;gap:6px;text-decoration:none;color:var(--ink);background:linear-gradient(160deg,#2c2358,#1c2036);border:1px solid #4d3f8f;border-radius:12px;padding:14px}
 #banner:hover{border-color:#a893ff}#banner small{color:#cdc4f5;font-size:13px}#banner b{font-size:18px;line-height:1.1}#banner span{font-size:14px;line-height:1.35;color:#d5daea}#banner em{font-style:normal;font-weight:600;background:var(--roxo);border-radius:8px;padding:8px 16px;margin-top:4px}
 #soTela{display:grid;gap:14px;border-top:1px solid var(--line);padding-top:14px}#soTela h3{margin:0}
@@ -182,7 +182,7 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
 dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,92vw)}dialog::backdrop{background:#050912b3}dialog form{display:grid;gap:14px}dialog small{color:var(--soft);font-size:14px}
 #dlgDoar{text-align:center}#dlgDoar .quem{font-weight:600;font-size:17px}#dlgDoar .s{color:var(--soft);font-size:14px}#qr{background:#fff;border-radius:10px;padding:12px;display:flex;justify-content:center}#qr img{display:block;width:216px;height:216px;image-rendering:pixelated}
 #nota{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#eef1f8;color:#161d2c;font-weight:600;border-radius:9px;padding:10px 16px;z-index:5}
-@media(min-width:1080px){#lado{border:0;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}#lado{gap:14px}#lado .op{min-height:40px}#encerrar,#banner{flex:none}#visitas{margin-top:auto;flex:none}#visitas[hidden]+#banner{margin-top:auto}}
+@media(min-width:1080px){#lado{border:0;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}#lado{gap:14px}#lado .op{min-height:40px}#encerrar,#banner{flex:none}#status{margin-top:auto;flex:none}}
 </style>
 <nav id="lado" aria-label="Sala">
   <section id="gTelas"><h3>Compartilhar</h3>
@@ -192,7 +192,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
   <section><h3>Descobrir</h3><button class="op" id="mVivo"><i data-i="vivo"></i>Salas ao vivo</button></section>
   <section id="convite"><h3><i data-i="link"></i>Link de convite</h3><div><span id="link"></span><button class="ico" id="copiar" aria-label="Copiar link"><i data-i="copiar"></i></button></div></section>
   <button id="encerrar"><i data-i="sair"></i>Encerrar sala</button>
-  <p id="visitas" hidden><b id="visN"></b> <span id="visT">visitas</span></p>
+  <div id="status"><span id="visitas" hidden><b id="visN"></b> <span id="visT">visitas</span></span><span id="online" hidden><span class="pt"></span><b id="onN"></b> online</span></div>
   <a id="banner" href="https://github.com/leandroboletti-gyn/corebar/releases/latest" target="_blank" rel="noopener"><small>Nosso app para PC</small><img src="data:image/webp;base64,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" alt="" width="72" height="72"><b>CoreBar</b><span>Temperatura e uso da CPU e da placa de vídeo, RAM e FPS no topo da sua tela.</span><em>Baixar grátis</em></a>
 </nav>
 </div>
@@ -224,7 +224,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 // Se algumas redes não conectarem, coloque aqui o seu servidor TURN, por exemplo:
 // const REDE = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:...',username:'...',credential:'...'}]}};
 const REDE = {};
-const VERSAO = 2026122909;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
+const VERSAO = 2026122910;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
 const QUALIDADES = {                    // mbps: limite de upload por pessoa, já com o som
   leve:   {nome:'720p 30fps',  h:720,  fps:30, mbps:3.5},
   leve60: {nome:'720p 60fps',  h:720,  fps:60, mbps:4.5},
@@ -237,10 +237,10 @@ const chaveQ = (h, fps) => Object.keys(QUALIDADES).find(k => QUALIDADES[k].h ===
 const TAXA = {480: [1.8, 2.5], 720: [3.5, 4.5], 1080: [4.5, 6], 1440: [7, 9]}; // Mbps em 30 e em 60 fps; para mudar os limites, altere aqui e em QUALIDADES
 const limiteDe = (h, fps) => { const [a, b] = TAXA[h] || TAXA[1080]; return a + (b - a) * Math.min(1, Math.max(0, (fps - 30) / 30)); };
 const PREFIXO = 'tela-ao-vivo-';
-const PREVIA = self !== top;            // dentro do Claude a captura é bloqueada: mostra exemplo
+const SITE = 'https://corestreaming.com.br'; const PREVIA = self !== top;            // dentro do Claude a captura é bloqueada: mostra exemplo
 
 // Lista de salas públicas: servidores de mensagens gratuitos, sem conta. Só recebem nome, descrição e código da sala; o vídeo nunca passa por eles.
-const LISTAS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], CANAL = 'corestreaming-github-io/v1/salas/';
+const LISTAS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], CANAL = 'corestreaming-github-io/v1/salas/', TOPO_ON = 'corestreaming-github-io/v1/online/';
 
 // ---------- Ícones ----------
 const I = {
@@ -248,7 +248,7 @@ const I = {
   aba:'<path d="M3 19V6a1 1 0 0 1 1-1h6l2 4h8a1 1 0 0 1 1 1v9z"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   som:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', somx:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
   pausa:'<path d="M8 5v14M16 5v14"/>', play:'<path d="M7 5l12 7-12 7z"/>', esq:'<path d="M15 5l-7 7 7 7"/>', dir:'<path d="M9 5l7 7-7 7"/>', grade:'<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/>', menor:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
-  mais:'<path d="M12 5v14M5 12h14"/>', coracao:'<path d="M12 20C12 20 3.5 15 3.5 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.5 1.8C20.5 15 12 20 12 20z"/>', vivo:'<circle cx="12" cy="12" r="2"/><path d="M8 16a5.500 5.500 0 0 1 0-8M16 8a5.500 5.500 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>', cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ajuste:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  mais:'<path d="M12 5v14M5 12h14"/>', coracao:'<path d="M12 20C12 20 3.5 15 3.5 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.5 1.8C20.5 15 12 20 12 20z"/>', atualizar:'<path d="M20 11a8 8 0 1 0-.9 4.5"/><path d="M20 4v7h-7"/>', vivo:'<circle cx="12" cy="12" r="2"/><path d="M8 16a5.500 5.500 0 0 1 0-8M16 8a5.500 5.500 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>', cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ajuste:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   copiar:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>', link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
   enviar:'<path d="M20 4L4 11l7 3 3 7z"/>', cheia:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', sair:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   riso:'<circle cx="12" cy="12" r="9"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9.5v.01M15 9.5v.01"/>', sinal:'<path d="M5 19v-4M10 19v-8M15 19V8M20 19V5"/>',
@@ -669,7 +669,7 @@ function abreSala() {
   sala = Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
   eu.id = PREFIXO + sala; eu.vendo = [eu.id]; desde = Date.now(); $('link').textContent = 'Criando a sala…'; $('copiar').disabled = true;
   const meu = peer = new Peer(eu.id, REDE);
-  peer.on('open', () => { if (peer !== meu) return; $('link').textContent = location.href.split('#')[0] + '#' + sala; $('copiar').disabled = false; erro(); });
+  peer.on('open', () => { if (peer !== meu) return; $('link').textContent = SITE + '/#' + sala; $('copiar').disabled = false; erro(); });
   peer.on('connection', chegou);
   peer.on('call', c => chegouTela(c));
   peer.on('disconnected', () => setTimeout(() => peer === meu && !meu.destroyed && meu.reconnect(), 2000));
@@ -727,7 +727,7 @@ function entra() {
       if (m?.t === 'removido') fora('Você foi removido da sala.');
       if (m?.t === 'fim') fora('A sala foi encerrada.');
       if (m?.t === 'ok') {
-        clearTimeout(tentativa); conectando = ''; modo = 'dentro'; c.send({t: 'avatar', a: meuAvatar}); if (m.v !== VERSAO) comparaVersao(m.v); $('link').textContent = location.href; $('copiar').disabled = false;
+        clearTimeout(tentativa); conectando = ''; modo = 'dentro'; c.send({t: 'avatar', a: meuAvatar}); if (m.v !== VERSAO) comparaVersao(m.v); $('link').textContent = SITE + '/#' + sala; $('copiar').disabled = false;
         clearInterval(relogio); relogio = setInterval(medeRede, 2000); pinta();
       }
       if (m?.t === 'lista') { desde = Date.now() - m.ha; atualizaGente(m.gente); pinta(); }
@@ -809,11 +809,29 @@ descs.forEach(e => { e.oninput = () => { descricao = e.value.trim().slice(0, 60)
 // ---------- Contador de visitas ----------
 async function contaVisita() {            // cada navegador conta uma vez por dia; se o serviço falhar, o contador só não aparece
   const mostra = (n, t) => { $('visN').textContent = n.toLocaleString('pt-BR'); $('visT').textContent = t || (n === 1 ? 'visita' : 'visitas'); $('visitas').hidden = false; };
-  if (PREVIA) return mostra(1234, 'visitas (exemplo)'); if (location.hostname !== 'corestreaming.github.io') return;
+  if (PREVIA) return mostra(1234, 'visitas (exemplo)'); if (!/(^|\.)corestreaming\.(com\.br|github\.io)$/.test(location.hostname)) return;
   const hoje = new Date().toLocaleDateString('sv'), nova = guarda('visita') !== hoje;
   try { const d = await fetch(`https://abacus.jasoncameron.dev/${nova ? 'hit' : 'get'}/corestreaming-github-io/visitas`, {signal: AbortSignal.timeout(10000)}); const n = (await d.json()).value; if (d.ok && Number.isFinite(n)) { if (nova) guarda('visita', hoje); mostra(n); } } catch {}
 }
 contaVisita();
+
+// ---------- Pessoas online ----------
+let onCli = null; const onIds = new Map(), meuOn = 'o' + Math.random().toString(36).slice(2, 9);
+const pintaOnline = () => { const t = Date.now(); onIds.forEach((v, k) => { if (t - v > 60000) onIds.delete(k); }); onIds.set(meuOn, t); $('onN').textContent = onIds.size.toLocaleString('pt-BR'); $('online').hidden = false; };
+const bate = p => onCli?.connected && onCli.publish(TOPO_ON + meuOn, p || '1');
+function entraOnline() {
+  if (PREVIA) { $('onN').textContent = '7'; $('online').hidden = false; return; }
+  mqttPronto().then(() => { let i = 0; (function liga() {
+    const c = onCli = mqtt.connect(LISTAS[i % LISTAS.length], opcoesMqtt({will: {topic: TOPO_ON + meuOn, payload: ''}}));
+    c.on('connect', () => { c.subscribe(TOPO_ON + '+'); bate('hi'); pintaOnline(); });
+    c.on('message', (t, m) => { const id = t.slice(TOPO_ON.length), p = String(m); if (!id) return; if (!p) onIds.delete(id); else { onIds.set(id, Date.now()); if (p === 'hi' && id !== meuOn) setTimeout(() => bate('1'), 120); } pintaOnline(); });
+    c.on('error', () => {}); c.on('close', () => { if (onCli === c) { i++; setTimeout(liga, 4000); } });
+  })(); }).catch(() => {});
+}
+setInterval(() => bate('1'), 20000); setInterval(pintaOnline, 5000);
+addEventListener('pagehide', () => bate(''));
+entraOnline();
+$('vAtualizar').onclick = () => { const b = $('vAtualizar'); b.classList.add('girando'); setTimeout(() => b.classList.remove('girando'), 800); if (PREVIA) { pintaSalas(); return; } $('busca').value = ''; fechaLista(); salas.clear(); abreLista(); };
 
 // ---------- Doação (mesma chave Pix do CoreBar) ----------
 const PIX = '00020126580014br.gov.bcb.pix013682452509-b068-4dfa-b7b2-932428c9975d5204000053039865802BR5921LEANDRO BOLETTI ALVES6006BRASIL62070503***6304CDB4';
@@ -929,7 +947,7 @@ function demo(m) {
   const h = m === 'host', n = ['Leo', 'Julia', 'Pedro', 'Mariana', 'Lucas'];
   gente = new Map([['eu', {...eu, host: h}], ...n.map((x, i) => [x, {id: x, nome: x, tela: x === 'Leo' || x === 'Mariana', qual: x === 'Leo' ? 'alta' : 'leve60', host: !h && !i}])]);
   eu.vendo = [h ? 'eu' : 'Leo']; ['eu', 'Leo', 'Mariana'].forEach(id => { exemplo(id); }); superficie = 'Tela inteira'; desde = Date.now() - 5055000; ping = 14; upload = 5 * q().mbps; recebidas.set('Leo', {info: '1080p 60fps', c: {close() {}}}).set('Mariana', {info: '1080p 60fps', c: {close() {}}});
-  $('link').textContent = 'corestreaming.github.io/#k7m2q9'; $('copiar').disabled = false;
+  $('link').textContent = 'corestreaming.com.br/#k7m2q9'; $('copiar').disabled = false;
   Object.entries({Leo: 'raposa', Julia: 'gato', Pedro: 'robo', Mariana: 'coruja'}).forEach(x => avatares.set(...x));
   pinta();
 }
