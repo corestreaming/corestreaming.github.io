@@ -82,6 +82,9 @@ label{display:grid;gap:6px;font-weight:500}
 .cel .top .ico{min-height:40px;width:40px}.cel .nm{padding:0 11px;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cel:fullscreen.parado{cursor:none}.cel:fullscreen.parado .top{opacity:0}
 #palco:fullscreen{border:0}#palco:fullscreen #grade{position:absolute}#palco:fullscreen .cel{aspect-ratio:auto}
+#stat{position:absolute;z-index:2;top:58px;left:8px;width:min(400px,calc(100% - 16px));max-height:calc(100% - 66px);overflow:auto;background:#0d1322ee;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.35}
+#stat.solto{position:static;width:100%;max-height:none}#stat header{display:flex;align-items:center;gap:8px;padding:2px 2px 2px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0d1322}#stat header b{flex:1}#stat header select{flex:1;min-height:36px}
+#stat dl{margin:0;padding:6px 12px 10px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5px 12px}#stat dt{color:var(--soft)}#stat dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
 #aviso{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px;font-size:18px;font-weight:600;background:#0a1020cc}
 #cartao{place-self:center;width:min(400px,100%);padding:20px;display:grid;gap:12px}
 .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#cartao h2{font-size:26px;line-height:1.15}#cartao p{color:var(--soft)}
@@ -104,6 +107,7 @@ label{display:grid;gap:6px;font-weight:500}
   <div id="quadro">
     <div id="palco">
       <div id="grade" hidden></div>
+      <section id="stat" aria-label="Estatísticas" hidden><header><b id="statT"></b><select id="statQ" aria-label="Tela das estatísticas"></select><button class="ico" id="statX" aria-label="Fechar estatísticas"><i data-i="x"></i></button></header><dl id="statL"></dl></section>
       <div id="aviso" hidden><span id="avisoT"></span></div>
       <form id="cartao">
         <span class="logo" role="img" aria-label="Logo do Core Streaming"></span><h2 id="cT"></h2><p id="cP"></p>
@@ -118,7 +122,7 @@ label{display:grid;gap:6px;font-weight:500}
     <div id="pe">
       <button id="parar" class="verm"></button>
       <div id="ctl">
-        <button id="bPausa"></button><button id="bGrade"></button><button id="bCheia"></button>
+        <button id="bPausa"></button><button id="bGrade"></button><button id="bCheia"></button><button id="bStat"></button>
       </div>
       <div id="volG"><button id="bSom" class="ico"></button><input id="vol" type="range" min="0" max="1" step=".05" value=".3" aria-label="Volume da transmissão"><span id="volN">30%</span></div>
     </div>
@@ -301,6 +305,7 @@ bt('bSom', som ? 'som' : 'somx', minha ? (temSom ? 'Enviar som' : 'Tela sem som'
   $('bSom').disabled = !v || minha && !temSom;
   bt('bPausa', eu.pausada ? 'play' : 'pausa', eu.pausada ? 'Continuar' : 'Pausar'); $('bPausa').hidden = !eu.tela;
   $('vol').hidden = !v || minha; bt('bGrade', grade ? 'tela' : 'grade', grade ? 'Uma tela' : 'Grade'); $('bGrade').disabled = !grade && aoVivo().length < 2;
+  bt('bStat', 'sinal', 'Estatísticas'); $('bStat').setAttribute('aria-pressed', !$('stat').hidden); $('bStat').disabled = !v; if (!v) $('stat').hidden = true;
   bt('bCheia', 'cheia', grade ? 'Grade cheia' : 'Tela cheia'); $('bCheia').disabled = !v;
   avatar($('meuAv'), eu.nome || 'C', meuAvatar);
   document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', eu.tela && b.textContent.trim() === superficie));
@@ -315,7 +320,7 @@ function opcoesQuero(v) {                // só oferece o que quem transmite est
 }
 function telasNoPalco(s) {
   const ids = s ? eu.vendo.filter(id => gente.get(id)?.tela) : [], n = aoVivo().length;
-  for (const [id, c] of celulas) if (!ids.includes(id)) { if (document.fullscreenElement === c.el) document.exitFullscreen(); c.v.srcObject = null; c.el.remove(); celulas.delete(id); }
+  for (const [id, c] of celulas) if (!ids.includes(id)) { if (c.el.contains($('stat'))) $('palco').append($('stat')); if (document.fullscreenElement === c.el) document.exitFullscreen(); c.v.srcObject = null; c.el.remove(); celulas.delete(id); }
   $('grade').hidden = !ids.length; $('palco').classList.toggle('varias', ids.length > 1);
   ids.forEach((id, i) => {
     const p = gente.get(id), meu = id === eu.id; let c = celulas.get(id);
@@ -366,7 +371,7 @@ async function telaCheia(el, v) {
     if (el.requestFullscreen) await el.requestFullscreen(); else v.webkitEnterFullscreen();
   } catch { nota('A tela cheia não está disponível aqui'); }
 }
-document.addEventListener('fullscreenchange', () => { const id = document.fullscreenElement?.dataset.id || null; if (eu.cheia !== id) { eu.cheia = id; if (naSala()) avisaEstado(); } pinta(); });
+document.addEventListener('fullscreenchange', () => { poePainel(); const id = document.fullscreenElement?.dataset.id || null; if (eu.cheia !== id) { eu.cheia = id; if (naSala()) avisaEstado(); } pinta(); });
 function pessoas() {
   for (const [id, f] of fichas) if (!gente.has(id)) { f.li.remove(); fichas.delete(id); }
   for (const p of gente.values()) {
@@ -530,13 +535,13 @@ let compressor = '', viaRelay = false, captado = null, pesado = 0, envio = null,
 function mandaDiag() { if (!eu.tela || eu.pausada || !naSala()) return; if (host()) manda({t: 'diag', id: eu.id, x: meuDiag()}); else if (anfitriao?.open) anfitriao.send({t: 'diag', x: meuDiag()}); }
 if (!PREVIA) setInterval(mandaDiag, 4000);
 async function rtt(pc) { let v = null; try { const st = await pc.getStats(); st.forEach(r => { if (r.type !== 'candidate-pair' || !r.nominated || r.currentRoundTripTime === undefined) return; v = r.currentRoundTripTime * 1000; if ([r.localCandidateId, r.remoteCandidateId].some(k => st.get(k)?.candidateType === 'relay')) viaRelay = true; }); } catch {} return v; }
-const meuDiag = () => ({cap: captado, lim: limitado}), limpaDiag = x => ({cap: Number.isFinite(x?.cap) ? Math.max(0, Math.min(240, Math.round(x.cap))) : null, lim: ['cpu', 'bandwidth'].includes(x?.lim) ? x.lim : ''});
+const meuDiag = () => ({cap: captado, lim: limitado, bw: Object.fromEntries([...telas].filter(x => x[1].livre).map(([id, c]) => [id, Math.round(c.livre / 1000)]))}), limpaDiag = x => ({cap: Number.isFinite(x?.cap) ? Math.max(0, Math.min(240, Math.round(x.cap))) : null, lim: ['cpu', 'bandwidth'].includes(x?.lim) ? x.lim : '', bw: Object.fromEntries(Object.entries(x?.bw || {}).slice(0, 20).filter(e => Number.isFinite(e[1])).map(([k, v]) => [k.slice(0, 80), v]))});
 async function medeRede() {
   viaRelay = false; let soma = 0; const ps = [], motivos = [], saindo = [];
   for (const c of [...telas.values()]) {
     let b = 0, livre = 0; try { const st = await c.peerConnection.getStats(); st.forEach(r => { if (r.type === 'candidate-pair' && r.nominated) livre = Math.max(livre, r.availableOutgoingBitrate || 0); }); st.forEach(r => { if (r.type === 'media-source' && r.kind === 'video') captado = Math.round(r.framesPerSecond || 0); if (r.type !== 'outbound-rtp') return; b += r.bytesSent;
       if (r.kind === 'video' && r.frameHeight && !eu.pausada) { saindo.push([r.frameHeight, Math.round(r.framesPerSecond || 0)]); if (r.qualityLimitationReason === 'bandwidth' && !(c.teto && livre >= c.teto * .95) || r.qualityLimitationReason === 'cpu') motivos.push(r.qualityLimitationReason); if (r.powerEfficientEncoder !== undefined) compressor = r.powerEfficientEncoder ? 'placa de vídeo' : 'processador'; } }); } catch {}
-    if (c.bytes) soma += Math.max(0, b - c.bytes); c.bytes = b; const v = await rtt(c.peerConnection); if (v !== null) ps.push(v);
+    c.livre = livre; if (c.bytes) soma += Math.max(0, b - c.bytes); c.bytes = b; const v = await rtt(c.peerConnection); if (v !== null) ps.push(v);
   }
   envio = saindo.length ? saindo.sort((a, b) => b[0] - a[0])[0] : null; const m = motivos.includes('cpu') ? 'cpu' : motivos[0] || ''; repete = m && m === limite1 ? repete + 1 : 0; limite1 = m; limitado = repete >= 3 ? m : '';
   upload = soma * 8 / 2e6; veRitmo(); if (recebidas.size) ps.length = 0; let ruim = false;
@@ -548,6 +553,46 @@ async function medeRede() {
   pesado = ruim ? pesado + 1 : 0;
   ping = ps.length ? Math.round(ps.reduce((a, b) => a + b) / ps.length) : null;
 }
+
+// ---------- Painel de estatísticas ----------
+const kb = v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' Mbps' : Math.round(v) + ' Kbps', seg = v => v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' s';
+const marcas = new WeakMap();            // medição anterior de cada conexão, para calcular por segundo
+function nomeCodec(c) { if (!c) return ''; const n = c.mimeType.split('/')[1], p = c.sdpFmtpLine?.match(/profile-level-id=(..)/i)?.[1].toLowerCase(); return n + (n === 'H264' ? {64: ' High', '4d': ' Main', 42: ' Baseline'}[p] || '' : ''); }
+async function leRede(pc, lado) {        // lado: 'inbound-rtp' (recebendo) ou 'outbound-rtp' (enviando)
+  const st = await pc.getStats(), o = {par: null, v: null, fonte: null, bytes: 0, rel: false};
+  st.forEach(r => { if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') o.par = r; if (r.type === lado) { o.bytes += r.bytesReceived ?? r.bytesSent ?? 0; if (r.kind === 'video') o.v = r; } if (r.type === 'media-source' && r.kind === 'video') o.fonte = r; });
+  if (!o.v) return null; o.codec = nomeCodec(st.get(o.v.codecId)); if (o.par) o.rel = [o.par.localCandidateId, o.par.remoteCandidateId].some(k => st.get(k)?.candidateType === 'relay');
+  const a = marcas.get(pc), t = performance.now(); marcas.set(pc, {t, b: o.bytes, d: o.v.jitterBufferDelay, n: o.v.jitterBufferEmittedCount});
+  o.kbps = a ? Math.max(0, (o.bytes - a.b) * 8 / (t - a.t)) : null; o.buffer = a && o.v.jitterBufferEmittedCount > a.n ? (o.v.jitterBufferDelay - a.d) / (o.v.jitterBufferEmittedCount - a.n) : null;
+  o.rtt = o.par?.currentRoundTripTime ?? null; return o;
+}
+function poePainel() {                   // acompanha a tela cheia; no celular fica embaixo do vídeo
+  const cheia = document.fullscreenElement, solto = !cheia && innerWidth < 700, pai = cheia?.classList.contains('cel') ? cheia : $('palco');
+  $('stat').classList.toggle('solto', solto); if (solto) { if ($('stat').previousElementSibling !== $('quadro')) $('quadro').after($('stat')); } else if ($('stat').parentElement !== pai) pai.append($('stat'));
+}
+let medindo = false;
+async function estatisticas() {
+  if ($('stat').hidden || medindo || !naSala()) return; medindo = true;
+  try {
+    poePainel(); const op = eu.vendo.filter(id => gente.get(id)?.tela), chave = op.join() + op.map(id => gente.get(id).nome).join();
+    if ($('statQ').dataset.k !== chave) { $('statQ').dataset.k = chave; const era = $('statQ').value; $('statQ').replaceChildren(...op.map(id => { const o = cria('option', '', id === eu.id ? 'Sua tela' : 'Tela de ' + gente.get(id).nome); o.value = id; return o; })); if (op.includes(era)) $('statQ').value = era; }
+    $('statQ').hidden = op.length < 2; $('statT').hidden = op.length > 1;
+    const id = op.includes($('statQ').value) ? $('statQ').value : op[0], p = gente.get(id), v = celulas.get(id)?.v; if (!p || !v) return;
+    const janela = v.clientWidth + '×' + v.clientHeight, render = v.videoWidth ? v.videoWidth + '×' + v.videoHeight : '', L = []; $('statT').textContent = 'Estatísticas';
+    if (PREVIA) L.push(['Resolução de download', '1920×1080'], ['Resolução de renderização', '1920×1080'], ['Janela de visualização', janela], ['Taxa de download', '6,4 Mbps'], ['Largura de banda estimada', '14,2 Mbps'], ['FPS', '60'], ['Quadros ignorados', '0'], ['Tamanho do buffer', '0,50 s'], ['Latência até o streamer', '0,52 s (estimada)'], ['Ping', '14 ms'], ['Pacotes perdidos', '0%'], ['Codec', 'H264 High'], ['Vídeo aberto por', 'Placa de vídeo'], ['Protocolo', 'WebRTC, conexão direta']);
+    else if (id === eu.id) {
+      const cs = [...telas.values()], ls = (await Promise.all(cs.map(c => leRede(c.peerConnection, 'outbound-rtp').catch(() => null)))).filter(Boolean), t = stream?.getVideoTracks()[0]?.getSettings() || {}, m = ls.sort((a, b) => (b.v.frameHeight || 0) - (a.v.frameHeight || 0))[0];
+      L.push(['Resolução capturada', t.width ? t.width + '×' + t.height : ''], ['Janela de visualização', janela], ['Pessoas assistindo', String(cs.length)]);
+      if (m) L.push(['Resolução enviada', m.v.frameWidth ? m.v.frameWidth + '×' + m.v.frameHeight : ''], ['Taxa de upload total', ls.every(l => l.kbps !== null) ? kb(ls.reduce((s, l) => s + l.kbps, 0)) : ''], ['Largura de banda estimada', m.par?.availableOutgoingBitrate ? kb(m.par.availableOutgoingBitrate / 1000) + (ls.length > 1 ? ' por pessoa' : '') : ''], ['FPS capturado', m.fonte ? String(Math.round(m.fonte.framesPerSecond || 0)) : ''], ['FPS enviado', String(Math.round(m.v.framesPerSecond || 0))], ['Ping', m.rtt === null ? '' : Math.round(m.rtt * 1000) + ' ms'], ['Codec', m.codec], ['Motor do vídeo', m.v.powerEfficientEncoder === undefined ? null : m.v.powerEfficientEncoder ? 'Placa de vídeo' : 'Processador'], ['Protocolo', 'WebRTC, conexão ' + (m.rel ? 'indireta' : 'direta')]);
+    } else {
+      const pc = recebidas.get(id)?.c.peerConnection, o = pc && await leRede(pc, 'inbound-rtp'); if (!o) L.push(['Situação', 'Conectando…']);
+      else { const bw = diags.get(id)?.bw?.[eu.id], rec = (o.v.packetsReceived || 0) + (o.v.packetsLost || 0);
+        L.push(['Resolução de download', o.v.frameWidth ? o.v.frameWidth + '×' + o.v.frameHeight : ''], ['Resolução de renderização', render], ['Janela de visualização', janela], ['Taxa de download', o.kbps === null ? '' : kb(o.kbps)], ['Largura de banda estimada', bw ? kb(bw) : ''], ['FPS', String(Math.round(o.v.framesPerSecond || 0))], ['Quadros ignorados', String(o.v.framesDropped || 0)], ['Tamanho do buffer', o.buffer === null ? '' : seg(o.buffer)], ['Latência até o streamer', o.buffer === null || o.rtt === null ? '' : seg(o.buffer + o.rtt / 2) + ' (estimada)'], ['Ping', o.rtt === null ? '' : Math.round(o.rtt * 1000) + ' ms'], ['Pacotes perdidos', rec ? (Math.max(0, o.v.packetsLost || 0) / rec * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%' : ''], ['Codec', o.codec], ['Vídeo aberto por', o.v.powerEfficientDecoder === undefined ? null : o.v.powerEfficientDecoder ? 'Placa de vídeo' : 'Processador'], ['Protocolo', 'WebRTC, conexão ' + (o.rel ? 'indireta' : 'direta')]); }
+    }
+    $('statL').replaceChildren(...L.filter(l => l[1] !== null).flatMap(([a, b]) => [cria('dt', '', a), cria('dd', '', b || 'Medindo…')]));
+  } catch (x) { console.warn(x); } finally { medindo = false; }
+}
+setInterval(estatisticas, 1000);
 
 // ---------- Quem abre a sala ----------
 function abreSala() {
@@ -667,6 +712,7 @@ document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (modo 
 $('parar').onclick = () => eu.tela ? paraTela() : $('dlgTela').showModal();
 $('escolheTela').onclick = () => { $('dlgTela').close(); mostraTela('monitor'); };
 $('bGrade').onclick = alternaGrade;
+$('bStat').onclick = () => { $('stat').hidden = !$('stat').hidden; pinta(); estatisticas(); }; $('statX').onclick = () => { $('stat').hidden = true; pinta(); }; $('statQ').onchange = estatisticas;
 const faixasMinhas = () => { stream?.getVideoTracks().forEach(t => t.enabled = !eu.pausada); stream?.getAudioTracks().forEach(t => t.enabled = somMeu && !eu.pausada); };
 $('bSom').onclick = () => { if (!grade && eu.vendo[0] === eu.id) { somMeu = !somMeu; faixasMinhas(); } else mudoTela = !mudoTela; pinta(); };
 $('bPausa').onclick = () => { eu.pausada = !eu.pausada; faixasMinhas(); avisaEstado(); };
