@@ -565,10 +565,10 @@ async function medeRede() {
 // ---------- Quem abre a sala ----------
 function abreSala() {
   modo = 'host'; historico = []; $('msgs').replaceChildren();
-  sala = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
+  sala = Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
   eu.id = PREFIXO + sala; eu.vendo = [eu.id]; desde = Date.now(); $('link').textContent = 'Criando a sala…'; $('copiar').disabled = $('convidar').disabled = true;
   const meu = peer = new Peer(eu.id, REDE);
-  peer.on('open', () => { if (peer !== meu) return; $('link').textContent = location.href.split('#')[0] + '#sala-' + sala; $('copiar').disabled = $('convidar').disabled = false; erro(); });
+  peer.on('open', () => { if (peer !== meu) return; $('link').textContent = location.href.split('#')[0] + '#' + sala; $('copiar').disabled = $('convidar').disabled = false; erro(); });
   peer.on('connection', chegou);
   peer.on('call', c => c.metadata?.tipo === 'voz' ? chegouVoz(c) : chegouTela(c));
   peer.on('disconnected', () => setTimeout(() => peer === meu && !meu.destroyed && meu.reconnect(), 2000));
@@ -614,7 +614,7 @@ function encerra() {
 }
 
 // ---------- Quem entra pelo link ----------
-const leCodigo = t => (t.trim().match(/(?:sala-)?([a-z0-9]{12})$/i) || [])[1]?.toLowerCase();
+const leCodigo = t => (t.trim().match(/(?:^|#|sala-)([a-z0-9]{6}|[a-z0-9]{12})$/i) || [])[1]?.toLowerCase();
 function fora(t, m = 'convite') { saiu = true; conectando = ''; modo = m; soltaAparelhos(); limpaSala(); if (document.fullscreenElement) document.exitFullscreen(); erro(t); pinta(); }
 function denovo(t) { if (saiu) return; limpaSala(); modo = 'convite'; conectando = t; pinta(); tentativa = setTimeout(entra, 4000); }
 function entra() {
@@ -662,7 +662,7 @@ $('cartao').onsubmit = e => {
   try { ctx ??= new AudioContext(); ctx.resume(); } catch {}
   saiu = false; entra();
 };
-$('irSala').onclick = () => { erro(); if (PREVIA) return demo('dentro'); const c = leCodigo($('codigo').value); if (!c) return erro('Esse link ou código não parece completo.'); location.hash = 'sala-' + c; };
+$('irSala').onclick = () => { erro(); if (PREVIA) return demo('dentro'); const c = leCodigo($('codigo').value); if (!c) return erro('Esse link ou código não parece completo.'); location.hash = c; };
 $('codigo').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('irSala').click(); } };
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (modo === 'inicio') mudaNome($('nome').value || 'Anfitrião'); mostraTela(b.dataset.s); });
 $('parar').onclick = () => eu.tela ? paraTela() : mostraTela('monitor');
@@ -721,14 +721,14 @@ function demo(m) {
   const h = m === 'host', n = ['Leo', 'Julia', 'Pedro', 'Mariana', 'Lucas'];
   gente = new Map([['eu', {...eu, host: h}], ...n.map((x, i) => [x, {id: x, nome: x, mic: i !== 3, tela: x === 'Leo' || x === 'Mariana', host: !h && !i}])]);
   eu.vendo = [h ? 'eu' : 'Leo']; ['eu', 'Leo', 'Mariana'].forEach(id => { exemplo(id); }); superficie = 'Tela inteira'; desde = Date.now() - 5055000; ping = 14; upload = 5 * q().mbps; recebidas.set('Leo', {info: '1080p 60fps', c: {close() {}}}).set('Mariana', {info: '1080p 60fps', c: {close() {}}});
-  $('link').textContent = 'leandroboletti-gyn.github.io/core-streaming/#sala-exemplo'; $('copiar').disabled = $('convidar').disabled = false;
+  $('link').textContent = 'corestreaming.github.io/#k7m2q9'; $('copiar').disabled = $('convidar').disabled = false;
   [['Leo', 'Caramba, tá rodando super liso!'], ['Mariana', 'Abri a minha também, olha lá'], ['eu', 'Boa, vou ver a sua'], ['Julia', 'Tá ficando animal'], ['Pedro', 'kkkkk boa!']].forEach(([id, texto]) => mensagem({id, nome: id, texto}));
   pinta(); fichas.get('Leo').li.classList.add('fala'); fichas.get('Leo').row.classList.add('fala');
 }
 
 // ---------- Abertura ----------
 function rota() {
-  if (host()) return; const c = location.hash.startsWith('#sala-') && leCodigo(location.hash.slice(1));
+  if (host()) return; const c = leCodigo(location.hash);
   if (modo !== 'inicio') fora('', 'inicio');
   if (c) { sala = c; modo = 'convite'; $('lSenha').hidden = true; } pinta();
 }
