@@ -29,16 +29,17 @@ footer{border-top:1px solid var(--line);padding:16px 20px;text-align:center;colo
 <p>O Core Streaming é um site gratuito para transmitir a tela entre amigos. Ao criar uma sala, entrar em uma sala ou transmitir, você declara que leu e aceita estes termos. Se não concordar, não use o site.</p>
 
 <h2>1. Como o site funciona</h2>
-<p>As salas são privadas e abertas por link. O vídeo e o som são criptografados e vão do computador de quem transmite para o de quem assiste. Quando a conexão direta não é possível, eles podem passar, ainda criptografados, por um servidor de retransmissão de terceiros.</p>
+<p>A sala pode ser privada, em que só entra quem tem o link, ou pública. A sala pública aparece na página Salas ao vivo enquanto há transmissão, e qualquer pessoa pode entrar e assistir. Quem abre a sala é quem escolhe. O vídeo e o som são criptografados e vão do computador de quem transmite para o de quem assiste. Quando a conexão direta não é possível, eles podem passar, ainda criptografados, por um servidor de retransmissão de terceiros.</p>
 <p>O Core Streaming não grava, não guarda, não publica, não divulga e não assiste às transmissões. Também não escolhe, não revisa e não aprova o que é transmitido.</p>
 
 <h2>2. Responsabilidade de quem usa</h2>
-<p>Quem transmite é o único autor da transmissão e responde por tudo o que mostra, inclusive perante a Justiça. Quem cria a sala decide para quem manda o link, pode colocar senha e pode encerrar a sala a qualquer momento.</p>
+<p>Quem transmite é o único autor da transmissão e responde por tudo o que mostra, inclusive perante a Justiça. Quem cria a sala decide se ela é privada ou pública, escolhe a descrição, para quem manda o link, pode colocar senha e pode encerrar a sala a qualquer momento.</p>
 <p>Menores de 18 anos só podem usar o site com autorização e acompanhamento dos pais ou responsáveis.</p>
 
 <h2>3. O que é proibido</h2>
 <p>É proibido usar o Core Streaming para transmitir, promover ou facilitar:</p>
 <ul>
+<li>descrições ou nomes de sala falsos, ofensivos ou com dados de outras pessoas;</li>
 <li>qualquer crime ou atividade ilegal;</li>
 <li>exploração, abuso ou sexualização de crianças e adolescentes;</li>
 <li>violência real, tortura, maus-tratos a animais, ameaças ou terrorismo;</li>
@@ -61,8 +62,8 @@ footer{border-top:1px solid var(--line);padding:16px 20px;text-align:center;colo
 </ul>
 <p>O site é oferecido como está, sem garantia de funcionamento contínuo. Nada nestes termos retira direitos ou deveres que a lei não permite afastar.</p>
 
-<h2>5. Denúncias</h2>
-<p>Para denunciar uso ilegal do site ou violação de direitos, abra um aviso na <a href="https://github.com/corestreaming/corestreaming.github.io/issues">página de denúncias no GitHub</a> (é preciso ter uma conta gratuita). A página é pública: conte o que aconteceu e quando, mas não publique imagens, links de salas nem dados pessoais. Nunca envie nem compartilhe material de abuso infantil.</p>
+<h2 id="denuncias">5. Denúncias</h2>
+<p>Para denunciar uso ilegal do site ou violação de direitos, abra um aviso na <a href="https://github.com/corestreaming/corestreaming.github.io/issues">página de denúncias no GitHub</a> (é preciso ter uma conta gratuita). A página é pública: conte o que aconteceu, quando, e o nome e a descrição da sala, mas não publique imagens, links de salas nem dados pessoais. Nunca envie nem compartilhe material de abuso infantil.</p>
 <p>Em caso de crime, procure também as autoridades:</p>
 <ul>
 <li>emergência: Polícia Militar, telefone 190;</li>
@@ -75,8 +76,9 @@ footer{border-top:1px solid var(--line);padding:16px 20px;text-align:center;colo
 <ul>
 <li>O site não tem cadastro e não pede documento, e-mail nem telefone.</li>
 <li>Seu nome, avatar e preferências ficam salvos no seu próprio navegador. O nome e o avatar aparecem para quem está na sala.</li>
-<li>Como a conexão é direta, os participantes de uma sala podem conseguir ver o endereço IP uns dos outros. Só entre em salas de pessoas em quem você confia.</li>
-<li>Para funcionar, o site usa serviços de terceiros, que podem registrar dados técnicos, como o endereço IP: GitHub (hospedagem), PeerJS (conexão entre os participantes), jsDelivr (biblioteca do site) e Google (fontes e conexão).</li>
+<li>Como a conexão é direta, os participantes de uma sala podem conseguir ver o endereço IP uns dos outros. Ao abrir uma sala pública ou entrar em uma, isso inclui pessoas que você não conhece.</li>
+<li>Em uma sala pública, o nome, a descrição, o código da sala, o avatar escolhido entre os prontos e o número de pessoas assistindo ficam visíveis para qualquer um enquanto a sala está na lista. Não coloque dados pessoais na descrição.</li>
+<li>Para funcionar, o site usa serviços de terceiros, que podem registrar dados técnicos, como o endereço IP: GitHub (hospedagem), PeerJS (conexão entre os participantes), jsDelivr (bibliotecas do site), EMQX e HiveMQ (lista de salas públicas), Abacus (contador de visitas) e Google (fontes e conexão).</li>
 </ul>
 
 <h2>7. Direitos autorais</h2>
