@@ -28,7 +28,10 @@ button:hover:not(:disabled){background:#33405b}button:disabled{opacity:.5;cursor
 svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 label{display:grid;gap:6px;font-weight:500}
 .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:none}
-.off{color:#ff8f8f}
+.av img,.foto img,#avs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#meuAv{position:relative;overflow:hidden;width:44px;height:44px;min-height:44px;padding:0;font-size:18px;border:2px solid #55648a}#meuAv:hover{border-color:#a893ff}
+#avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}#avs button{position:relative;overflow:hidden;aspect-ratio:1;padding:0;border-radius:50%;border:3px solid transparent;font-size:24px;color:#fff}#avs button[aria-pressed=true]{border-color:#a893ff}
+#avErro{color:#ff9d9d}.off{color:#ff8f8f}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -61,7 +64,7 @@ label{display:grid;gap:6px;font-weight:500}
   <div class="b">
     <button id="convidar"><i data-i="mais"></i>Convidar amigos</button>
     <button class="ico" id="ajustes" aria-label="Ajustes"><i data-i="ajuste"></i></button>
-    <span class="av" id="meuAv"></span>
+    <button class="av" id="meuAv" aria-label="Escolher avatar" title="Escolher avatar"></button>
   </div>
 </header>
 
@@ -124,11 +127,10 @@ label{display:grid;gap:6px;font-weight:500}
 <style>
 #papo{grid-area:papo;margin:0 16px 16px;border:1px solid var(--line);border-radius:12px;background:var(--pn);display:flex;flex-direction:column;overflow:hidden}
 #papo>h2{padding:14px 16px;border-bottom:1px solid var(--line)}
-#fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);max-height:236px;overflow:auto}
+#fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);max-height:420px;overflow:auto}
 #fichas li{text-align:center;font-size:14px}#fichas span.n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
-.foto{width:100%;padding:0;min-height:0;position:relative;aspect-ratio:5/4;border-radius:8px;display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;overflow:hidden;border:2px solid transparent}
-.foto:disabled{opacity:1}.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.foto b{position:absolute;left:4px;bottom:4px;background:var(--verm);font-size:13px;line-height:1;border-radius:4px;padding:3px 5px}
+.foto{width:100%;padding:0;min-height:0;position:relative;aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;overflow:hidden;border:2px solid transparent}
+.foto:disabled{opacity:1}.foto b{position:absolute;left:4px;bottom:4px;background:var(--verm);font-size:13px;line-height:1;border-radius:4px;padding:3px 5px}
 #fichas li{position:relative}#fichas .ico{position:absolute;top:0;right:0;min-height:34px;width:34px;background:#0f1626cc;border-radius:0 8px 0 8px}
 .foto[aria-pressed=true]{border-color:#a893ff;box-shadow:0 0 0 2px #a893ff}
 #dicaT{padding:0 16px 12px;margin-top:-2px;color:var(--soft);font-size:14px;border-bottom:1px solid var(--line)}#fichas{border-bottom:0!important}
@@ -170,6 +172,9 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
   <div id="soTela"><h3>Quando você transmite</h3><label>Qualidade<select class="qq" id="qualidade"></select></label><label>Motor do vídeo<select class="mm" id="motor"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><label>Se a internet apertar, priorizar<select id="foco"><option value="equilibrio">Automático</option><option value="nitidez">Nitidez (textos)</option><option value="fluidez">Fluidez (jogos)</option></select></label></div>
   <button class="roxo">Pronto</button></form></dialog>
 <dialog id="dlgTela"><form method="dialog"><h2>Mostrar minha tela</h2><label>Qualidade da transmissão<select class="qq" id="qualidade3"></select></label><small id="custo"></small><label>Motor do vídeo<select class="mm"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><small>A placa de vídeo costuma ser melhor para jogos. Use o processador se ela já estiver no limite.</small><button class="roxo" id="escolheTela" type="button">Escolher a tela</button><button value="">Cancelar</button></form></dialog>
+<dialog id="dlgAv"><form method="dialog"><h2>Seu avatar</h2><div id="avs"></div>
+  <input type="file" id="avArq" accept="image/png,image/jpeg,image/webp,image/gif" hidden><button type="button" id="avEnvia">Enviar minha imagem</button><small>PNG, JPG, WEBP ou GIF, até 1 MB. A imagem é cortada em quadrado e aparece para quem está na sala.</small><p id="avErro" role="alert" hidden></p>
+  <button class="roxo">Pronto</button></form></dialog>
 <dialog id="dlgSair"><form method="dialog"><h2>Voltar ao início?</h2><p id="tSair"></p><button class="roxo" value="">Continuar na sala</button><button class="verm" value="sim">Sair e voltar ao início</button></form></dialog>
 <div id="nota" role="status" hidden></div>
 
@@ -208,7 +213,23 @@ I.micx = I.mic + '<path d="M4 4l16 16"/>';
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 document.querySelectorAll('[data-i]').forEach(e => e.outerHTML = ic(e.dataset.i));
 
+// ---------- Avatares ----------
+const AV = {
+  gato: ['#6b48ea', '<path d="M14 30L13 11l13 8h12l13-8-1 19c4 16-6 25-18 25S10 46 14 30z" fill="#ffd9a0"/><path d="M16 16l7 5-6 5zM48 16l-7 5 6 5z" fill="#e88b6a"/><circle cx="24" cy="34" r="3.4" fill="#222"/><circle cx="40" cy="34" r="3.4" fill="#222"/><path d="M29 41h6l-3 4z" fill="#d8576b"/><path d="M8 38l11 2M8 46l11-2M56 38l-11 2M56 46l-11-2" stroke="#8a5a3a" stroke-width="2"/>'],
+  raposa: ['#1f6f78', '<path d="M10 12l14 9h16l14-9-3 24-19 20-19-20z" fill="#f0803c"/><path d="M13 36l11-3 8 13 8-13 11 3-19 20z" fill="#fff3e4"/><circle cx="24" cy="31" r="3" fill="#222"/><circle cx="40" cy="31" r="3" fill="#222"/><circle cx="32" cy="50" r="4" fill="#222"/>'],
+  panda: ['#3a8f5c', '<circle cx="15" cy="18" r="8" fill="#23262f"/><circle cx="49" cy="18" r="8" fill="#23262f"/><circle cx="32" cy="35" r="21" fill="#fff"/><ellipse cx="23" cy="33" rx="6" ry="7.5" fill="#23262f" transform="rotate(25 23 33)"/><ellipse cx="41" cy="33" rx="6" ry="7.5" fill="#23262f" transform="rotate(-25 41 33)"/><circle cx="24" cy="32" r="2" fill="#fff"/><circle cx="40" cy="32" r="2" fill="#fff"/><ellipse cx="32" cy="43" rx="4" ry="3" fill="#23262f"/>'],
+  coruja: ['#c2415d', '<path d="M13 10l10 6h18l10-6v26c0 13-8 20-19 20s-19-7-19-20z" fill="#7a5238"/><path d="M22 42h20c0 9-4 14-10 14s-10-5-10-14z" fill="#d9b48a"/><circle cx="23" cy="29" r="9" fill="#fff"/><circle cx="41" cy="29" r="9" fill="#fff"/><circle cx="23" cy="29" r="4.5" fill="#222"/><circle cx="41" cy="29" r="4.5" fill="#222"/><path d="M28 36h8l-4 7z" fill="#f5b13d"/>'],
+  robo: ['#33436b', '<path d="M32 8v9" stroke="#c9d3e8" stroke-width="3"/><circle cx="32" cy="8" r="4" fill="#ff5f8f"/><rect x="12" y="17" width="40" height="34" rx="9" fill="#c9d3e8"/><rect x="18" y="24" width="28" height="13" rx="6" fill="#1b2440"/><circle cx="26" cy="30.500" r="3" fill="#5ff0d0"/><circle cx="38" cy="30.500" r="3" fill="#5ff0d0"/><path d="M24 44h16" stroke="#5a6a8f" stroke-width="3"/><path d="M8 28v12M56 28v12" stroke="#c9d3e8" stroke-width="4"/>'],
+  alien: ['#2c2358', '<path d="M32 9c15 0 22 11 20 23-2 11-12 24-20 24S14 43 12 32C10 20 17 9 32 9z" fill="#8be36b"/><ellipse cx="22" cy="33" rx="6" ry="9" fill="#17203a" transform="rotate(-28 22 33)"/><ellipse cx="42" cy="33" rx="6" ry="9" fill="#17203a" transform="rotate(28 42 33)"/><path d="M28 48q4 3 8 0" stroke="#3d7a2c" stroke-width="2.500"/>'],
+  foguete: ['#245a9c', '<path d="M22 44l-9 8 1-15zM42 44l9 8-1-15z" fill="#e2475b"/><path d="M32 6c10 8 13 20 10 38H22C19 26 22 14 32 6z" fill="#f3f5fb"/><circle cx="32" cy="25" r="6" fill="#4aa8e8" stroke="#8b97b6" stroke-width="2.500"/><path d="M26 46h12l-6 13z" fill="#ffb938"/>'],
+  controle: ['#a0471c', '<path d="M18 20h28c9 0 13 10 13 21 0 9-9 9-13 1l-2-4H20l-2 4c-4 8-13 8-13-1 0-11 4-21 13-21z" fill="#2a2f42"/><path d="M20 25v10M15 30h10" stroke="#e6eaf5" stroke-width="4"/><circle cx="42" cy="26" r="3" fill="#ff6b81"/><circle cx="48" cy="31" r="3" fill="#5fd0f5"/><circle cx="42" cy="35" r="3" fill="#8be36b"/>'],
+};
+for (const k in AV) AV[k] = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round"><rect width="64" height="64" fill="${AV[k][0]}"/>${AV[k][1]}</svg>`);
+const avBom = a => typeof a === 'string' && (Object.hasOwn(AV, a) || a.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a)) ? a : '';
+const avatares = new Map();             // id -> nome de um avatar pronto ou imagem enviada
+
 // ---------- Estado ----------
+function guarda0(k) { try { return localStorage.getItem('tela.' + k); } catch { return null; } }
 const $ = id => document.getElementById(id);
 let modo = 'inicio';                    // inicio | host | convite | dentro
 let peer, sala, relogio, tentativa, anfitriao, stream;
@@ -218,7 +239,8 @@ const recebidas = new Map(), celulas = new Map(); // telas dos outros que estou 
 let desde = 0, mudoTela = false, somMeu = true, ping = null, upload = 0, superficie = '', saiu = true;
 const eu = {id: 'eu', nome: '', tela: false, pausada: false, vendo: [], cheia: null, quero: 0, qual: 'alta'}; // quero: altura que prefiro assistir (0 = original)
 let gente = new Map();
-const conexoes = new Map(), telas = new Map(), fichas = new Map(), minis = new Map();
+const conexoes = new Map(), telas = new Map(), fichas = new Map();
+let meuAvatar = avBom(guarda0('avatar'));
 const host = () => modo === 'host', naSala = () => host() || modo === 'dentro';
 const guarda = (k, v) => { try { return v === undefined ? localStorage.getItem('tela.' + k) : localStorage.setItem('tela.' + k, v); } catch { return null; } };
 const erro = t => { $('erro').textContent = t || ''; $('erro').hidden = !t; };
@@ -228,7 +250,10 @@ const q = () => QUALIDADES[$('qualidade').value];
 const limite = () => Math.min(20, Math.max(1, parseInt($('limite').value) || 5));
 const limpaNome = n => String(n || '').trim().slice(0, 24) || 'Visitante';
 const cor = n => ['#c2415d', '#2f7d8c', '#a05a1c', '#4f63c9', '#2f7f4f', '#8c4bb0'][[...n].reduce((s, c) => s + c.codePointAt(0), 0) % 6];
-function avatar(e, nome) { e.textContent = [...nome][0]?.toUpperCase() || '?'; e.style.background = cor(nome); return e; }
+function avatar(e, nome, a) {           // imagem escolhida ou, sem ela, a inicial do nome
+  const src = Object.hasOwn(AV, a) ? AV[a] : a || ''; e.style.background = cor(nome); if (e.dataset.a === src + nome) return e; e.dataset.a = src + nome;
+  e.textContent = [...nome][0]?.toUpperCase() || '?'; if (src) { const i = document.createElement('img'); i.alt = ''; i.src = src; e.append(i); } return e;
+}
 const cria = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 
 // ---------- Interface ----------
@@ -272,7 +297,7 @@ function pinta() {
   bt('bPausa', eu.pausada ? 'play' : 'pausa', eu.pausada ? 'Continuar' : 'Pausar'); $('bPausa').hidden = !eu.tela;
   $('vol').hidden = !v || minha; bt('bGrade', grade ? 'tela' : 'grade', grade ? 'Uma tela' : 'Grade'); $('bGrade').disabled = !grade && aoVivo().length < 2;
   bt('bCheia', 'cheia', grade ? 'Grade cheia' : 'Tela cheia'); $('bCheia').disabled = !v;
-  avatar($('meuAv'), eu.nome || 'Z');
+  avatar($('meuAv'), eu.nome || 'C', meuAvatar);
   document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', eu.tela && b.textContent.trim() === superficie));
   document.querySelectorAll('#previa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === (modo === 'dentro' && grade ? 'grade' : modo)));
   pessoas(); topo();
@@ -333,24 +358,23 @@ async function telaCheia(el, v) {
 }
 document.addEventListener('fullscreenchange', () => { const id = document.fullscreenElement?.dataset.id || null; if (eu.cheia !== id) { eu.cheia = id; if (naSala()) avisaEstado(); } pinta(); });
 function pessoas() {
-  for (const [id, f] of fichas) if (!gente.has(id)) { f.li.remove(); fichas.delete(id); minis.delete(id); }
+  for (const [id, f] of fichas) if (!gente.has(id)) { f.li.remove(); fichas.delete(id); }
   for (const p of gente.values()) {
     let f = fichas.get(p.id);
     if (!f) {
-      f = {li: cria('li'), foto: cria('button', 'foto'), l: cria('span'), v: cria('img'), s: cria('b', '', 'Ao vivo'), n: cria('span', 'n')};
-      f.v.alt = ''; f.foto.type = 'button'; f.foto.onclick = () => assiste(p.id); f.foto.append(f.l, f.v, f.s); f.li.append(f.foto, f.n);
+      f = {li: cria('li'), foto: cria('button', 'foto'), l: cria('span'), s: cria('b', '', 'Ao vivo'), n: cria('span', 'n')};
+      f.foto.type = 'button'; f.foto.onclick = () => assiste(p.id); f.l.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center'; f.foto.append(f.l, f.s); f.li.append(f.foto, f.n);
       if (host() && p.id !== eu.id) {
         const x = cria('button', 'ico'); x.innerHTML = ic('x'); f.x = x;
         x.onclick = () => { const c = [...conexoes.values()].find(c => c.id === p.id); if (c) tira(c, 'removido'); else if (PREVIA) { gente.delete(p.id); escolhe(); pinta(); } }; f.li.append(x);
       }
       fichas.set(p.id, f); $('fichas').append(f.li);
     }
-    const nome = p.nome + (p.id === eu.id ? ' (você)' : ''), mini = p.tela && minis.get(p.id);
-    f.l.textContent = [...p.nome][0].toUpperCase(); f.foto.style.background = cor(p.nome); f.n.textContent = nome;
+    const nome = p.nome + (p.id === eu.id ? ' (você)' : '');
+    avatar(f.l, p.nome, p.id === eu.id ? meuAvatar : avatares.get(p.id)); f.n.textContent = nome;
     f.x?.setAttribute('aria-label', 'Remover ' + p.nome);
     f.foto.disabled = !p.tela; f.s.hidden = !p.tela; f.foto.setAttribute('aria-pressed', !!p.tela && vejo(p.id));
     f.foto.setAttribute('aria-label', p.tela ? 'Assistir à tela de ' + p.nome : p.nome + ' não está mostrando a tela');
-    f.v.hidden = !mini; if (mini && f.v.src !== mini) f.v.src = mini;
   }
 }
 const estadoMeu = () => ({nome: eu.nome, tela: eu.tela, pausada: eu.pausada, vendo: eu.vendo, cheia: eu.cheia, quero: eu.quero, qual: eu.qual});
@@ -361,7 +385,7 @@ function avisaEstado() {
 }
 function atualizaGente(lista) {
   let novaNaGrade = false; const antes = gente; gente = new Map(lista.map(p => [p.id, p.id === eu.id ? {...p, ...eu} : p]));
-  for (const id of antes.keys()) if (!gente.has(id)) diags.delete(id);
+  for (const id of antes.keys()) if (!gente.has(id)) { diags.delete(id); avatares.delete(id); }
   for (const p of gente.values()) {
     if (p.id === eu.id) continue;
     if (p.tela && antes.size && !antes.get(p.id)?.tela && eu.vendo.length && !vejo(p.id)) { nota(p.nome + ' começou a mostrar a tela'); if (grade && eu.vendo.length < MAX_GRADE) { eu.vendo = [...eu.vendo, p.id]; novaNaGrade = true; } }
@@ -370,7 +394,7 @@ function atualizaGente(lista) {
 }
 function limpaSala() {
   clearTimeout(tentativa); clearInterval(relogio);
-  telas.forEach(c => c.close()); telas.clear(); compressor = ''; gente = new Map(); minis.clear(); diags.clear(); viaRelay = false;
+  telas.forEach(c => c.close()); telas.clear(); compressor = ''; gente = new Map(); avatares.clear(); diags.clear(); viaRelay = false;
   const p = peer; peer = null; anfitriao = null; recebidas.forEach(x => x.c.close()); recebidas.clear(); ping = null; upload = 0; envio = captado = null; pesado = 0; limitado = limite1 = ''; setTimeout(() => p?.destroy(), 500);
 }
 function soltaAparelhos() {
@@ -476,28 +500,15 @@ async function mostraTela(s) {
   else { [...telas.keys()].forEach(ligaTela); if (!eu.vendo.length) eu.vendo = [eu.id]; avisaEstado(); }
   velho?.getTracks().forEach(t => t.stop());
   if (!novo.getAudioTracks().length) nota('Sem som: marque "compartilhar áudio" ao escolher a tela');
-  setTimeout(miniatura, 500);
 }
 function paraTela() {
-  stream?.getTracks().forEach(t => t.stop()); stream = null; eu.tela = eu.pausada = false; minis.delete(eu.id);
+  stream?.getTracks().forEach(t => t.stop()); stream = null; eu.tela = eu.pausada = false;
   mandaTelas(); avisaEstado(); if (escolhe()) avisaEstado();
 }
 const diags = new Map();                 // o que cada amigo mede na própria transmissão: {cap, lim}
 let compressor = '', viaRelay = false, captado = null, pesado = 0, envio = null, limitado = '', limite1 = '', repete = 0; // o que está saindo de verdade e o que está segurando a qualidade
-let tirando = false; const tinta = document.createElement('canvas'); tinta.width = 320; tinta.height = 180;
-async function miniatura() {             // foto pequena da minha tela para os outros escolherem
-  const t = stream?.getVideoTracks()[0]; if (!t || eu.pausada || tirando || !naSala()) return; tirando = true;
-  try {
-    let f; if (self.ImageCapture) f = await Promise.race([new ImageCapture(t).grabFrame(), new Promise((_, n) => setTimeout(n, 3000))]);
-    else { f = document.createElement('video'); f.muted = true; f.srcObject = stream; await f.play(); }
-    const w = f.videoWidth || f.width, h = f.videoHeight || f.height, k = Math.min(320 / w, 180 / h), g = tinta.getContext('2d');
-    g.fillStyle = '#05080f'; g.fillRect(0, 0, 320, 180); g.drawImage(f, (320 - w * k) / 2, (180 - h * k) / 2, w * k, h * k); f.close?.(); if (f.srcObject) f.srcObject = null;
-    const d = tinta.toDataURL('image/jpeg', .6); if (!eu.tela) return; minis.set(eu.id, d); pessoas();
-    if (host()) manda({t: 'mini', id: eu.id, d, x: meuDiag()}); else if (anfitriao?.open) anfitriao.send({t: 'mini', d, x: meuDiag()});
-  } catch {} finally { tirando = false; }
-}
-if (!PREVIA) setInterval(miniatura, 4000);
-const miniBoa = d => typeof d === 'string' && d.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d);
+function mandaDiag() { if (!eu.tela || eu.pausada || !naSala()) return; if (host()) manda({t: 'diag', id: eu.id, x: meuDiag()}); else if (anfitriao?.open) anfitriao.send({t: 'diag', x: meuDiag()}); }
+if (!PREVIA) setInterval(mandaDiag, 4000);
 async function rtt(pc) { let v = null; try { const st = await pc.getStats(); st.forEach(r => { if (r.type !== 'candidate-pair' || !r.nominated || r.currentRoundTripTime === undefined) return; v = r.currentRoundTripTime * 1000; if ([r.localCandidateId, r.remoteCandidateId].some(k => st.get(k)?.candidateType === 'relay')) viaRelay = true; }); } catch {} return v; }
 const meuDiag = () => ({cap: captado, lim: limitado}), limpaDiag = x => ({cap: Number.isFinite(x?.cap) ? Math.max(0, Math.min(240, Math.round(x.cap))) : null, lim: ['cpu', 'bandwidth'].includes(x?.lim) ? x.lim : ''});
 async function medeRede() {
@@ -546,9 +557,10 @@ function chegou(conn) {
       if (s && m.senha !== s) return void setTimeout(() => conn.open && conn.send({t: 'senha', errada: !!m.senha}), m.senha ? 1500 : 0);
       if (conexoes.size >= limite()) return conn.send({t: 'cheia'});
       const n = {conn, id: conn.peer, ...dados(m)};
-      conexoes.set(conn, n); publica(n.nome + ' entrou na sala'); conn.send({t: 'ok'}); difunde(); minis.forEach((d, id) => conn.send({t: 'mini', id, d})); pinta();
+      conexoes.set(conn, n); publica(n.nome + ' entrou na sala'); conn.send({t: 'ok'}); difunde(); conn.send({t: 'avatar', id: eu.id, a: meuAvatar}); avatares.forEach((a, id) => conn.send({t: 'avatar', id, a})); pinta();
     } else if (p && m?.t === 'estado') { Object.assign(p, dados(m)); difunde(); pinta(); }
-    else if (p?.tela && m?.t === 'mini' && miniBoa(m.d)) { minis.set(p.id, m.d); diags.set(p.id, limpaDiag(m.x)); manda({t: 'mini', id: p.id, d: m.d, x: diags.get(p.id)}); pessoas(); }
+    else if (p?.tela && m?.t === 'diag') { diags.set(p.id, limpaDiag(m.x)); manda({t: 'diag', id: p.id, x: diags.get(p.id)}); }
+    else if (p && m?.t === 'avatar') { avatares.set(p.id, avBom(m.a)); manda({t: 'avatar', id: p.id, a: avatares.get(p.id)}); pessoas(); }
   });
   conn.on('close', () => { const p = conexoes.get(conn); if (p) tira(p); });
 }
@@ -581,11 +593,12 @@ function entra() {
       if (m?.t === 'removido') fora('Você foi removido da sala.');
       if (m?.t === 'fim') fora('A sala foi encerrada.');
       if (m?.t === 'ok') {
-        clearTimeout(tentativa); conectando = ''; modo = 'dentro'; $('link').textContent = location.href; $('copiar').disabled = $('convidar').disabled = false;
+        clearTimeout(tentativa); conectando = ''; modo = 'dentro'; c.send({t: 'avatar', a: meuAvatar}); $('link').textContent = location.href; $('copiar').disabled = $('convidar').disabled = false;
         clearInterval(relogio); relogio = setInterval(medeRede, 2000); pinta();
       }
       if (m?.t === 'lista') { desde = Date.now() - m.ha; atualizaGente(m.gente); pinta(); }
-      if (m?.t === 'mini' && miniBoa(m.d)) { minis.set(m.id, m.d); diags.set(m.id, limpaDiag(m.x)); pessoas(); }
+      if (m?.t === 'diag') diags.set(m.id, limpaDiag(m.x));
+      if (m?.t === 'avatar' && m.id !== eu.id) { avatares.set(m.id, avBom(m.a)); pessoas(); }
       if (m?.t === 'nota') nota(String(m.texto || '').slice(0, 80));
     }));
     c.on('close', vale(() => denovo('A conexão caiu. Tentando de novo…')));
@@ -644,6 +657,22 @@ $('marca').onclick = $('mini').onclick = () => {
   $('tSair').textContent = host() ? 'Você abriu esta sala. Se sair, ela fecha para todos.' : 'Você vai sair da sala. Para voltar, use o link de convite.'; $('dlgSair').returnValue = ''; $('dlgSair').showModal();
 };
 $('dlgSair').onclose = () => { if ($('dlgSair').returnValue === 'sim' && naSala()) { sai(); scrollTo(0, 0); } };
+function trocaAvatar(a) { meuAvatar = avBom(a); guarda('avatar', meuAvatar); if (!PREVIA && host()) manda({t: 'avatar', id: eu.id, a: meuAvatar}); else if (!PREVIA && anfitriao?.open) anfitriao.send({t: 'avatar', a: meuAvatar}); listaAvatares(); pinta(); }
+function listaAvatares() {
+  const enviado = meuAvatar && !Object.hasOwn(AV, meuAvatar) ? [meuAvatar] : [];
+  $('avs').replaceChildren(...['', ...enviado, ...Object.keys(AV)].map(a => { const b = avatar(cria('button'), eu.nome || $('nome').value || 'C', a); b.type = 'button'; b.setAttribute('aria-pressed', a === meuAvatar); b.setAttribute('aria-label', a === '' ? 'Usar a inicial do nome' : Object.hasOwn(AV, a) ? 'Avatar ' + a : 'Minha imagem'); b.onclick = () => trocaAvatar(a); return b; }));
+}
+const avErro = t => { $('avErro').textContent = t || ''; $('avErro').hidden = !t; };
+$('meuAv').onclick = () => { avErro(); listaAvatares(); $('dlgAv').showModal(); };
+$('avEnvia').onclick = () => $('avArq').click();
+$('avArq').onchange = async () => {
+  const f = $('avArq').files[0]; $('avArq').value = ''; avErro(); if (!f) return;
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) return avErro('Escolha uma imagem PNG, JPG, WEBP ou GIF.');
+  if (f.size > 1024 * 1024) return avErro(`Essa imagem tem ${(f.size / 1048576).toLocaleString('pt-BR', {maximumFractionDigits: 1})} MB. O máximo é 1 MB.`);
+  const u = URL.createObjectURL(f), i = new Image();
+  try { i.src = u; await i.decode(); const c = document.createElement('canvas'), g = c.getContext('2d'), l = Math.min(i.width, i.height); c.width = c.height = 192; g.fillStyle = '#1a2335'; g.fillRect(0, 0, 192, 192); g.imageSmoothingQuality = 'high'; g.drawImage(i, (i.width - l) / 2, (i.height - l) / 2, l, l, 0, 0, 192, 192); trocaAvatar(c.toDataURL('image/jpeg', .85)); }
+  catch { avErro('Não foi possível abrir essa imagem.'); } finally { URL.revokeObjectURL(u); }
+};
 $('ajustes').onclick = () => { $('nome2').value = eu.nome || $('nome').value; conta(); $('dlg').showModal(); };
 $('dlg').onclose = () => { if (!$('nome2').value.trim()) return; mudaNome($('nome2').value); $('nome').value = eu.nome; avisaEstado(); };
 setInterval(topo, 1000);
@@ -666,7 +695,7 @@ function exemplo(id) {
     r('#111726', 0, 672, 1280, 48); g.fillStyle = '#fff'; g.font = '600 19px Inter,sans-serif'; g.fillText(dono, 24, 703); g.textAlign = 'right'; g.fillText(new Date().toLocaleTimeString('pt-BR'), 1256, 703); g.textAlign = 'left';
     const x = 800 + 200 * Math.sin(t), y = 380 + 100 * Math.cos(t * 1.3); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 28); g.lineTo(x + 8, y + 21); g.lineTo(x + 20, y + 20); g.closePath(); g.fill(); g.stroke();
   };
-  d(); setInterval(d, 60); tinta.getContext('2d').drawImage(c, 0, 0, 320, 180); minis.set(id, tinta.toDataURL('image/jpeg', .7)); return exemplos[id] = c.captureStream(20);
+  d(); setInterval(d, 60);  return exemplos[id] = c.captureStream(20);
 }
 function demo(m) {
   if (m === 'grade') { demo('dentro'); return alternaGrade(); }
@@ -676,6 +705,7 @@ function demo(m) {
   gente = new Map([['eu', {...eu, host: h}], ...n.map((x, i) => [x, {id: x, nome: x, tela: x === 'Leo' || x === 'Mariana', qual: x === 'Leo' ? 'alta' : 'jogo', host: !h && !i}])]);
   eu.vendo = [h ? 'eu' : 'Leo']; ['eu', 'Leo', 'Mariana'].forEach(id => { exemplo(id); }); superficie = 'Tela inteira'; desde = Date.now() - 5055000; ping = 14; upload = 5 * q().mbps; recebidas.set('Leo', {info: '1080p 60fps', c: {close() {}}}).set('Mariana', {info: '1080p 60fps', c: {close() {}}});
   $('link').textContent = 'corestreaming.github.io/#k7m2q9'; $('copiar').disabled = $('convidar').disabled = false;
+  Object.entries({Leo: 'raposa', Julia: 'gato', Pedro: 'robo', Mariana: 'coruja'}).forEach(x => avatares.set(...x));
   pinta();
 }
 
