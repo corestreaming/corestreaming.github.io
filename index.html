@@ -249,12 +249,13 @@ const vejo = id => eu.vendo.includes(id);
 const vista = () => gente.get(eu.vendo[0]);
 const ouco = id => !mudoTela && id !== eu.id && (!grade || comSom.has(id));
 const aoVivo = () => [...gente.values()].filter(p => p.tela);
+const dele = v => { const d = v && !grade && v.id !== eu.id && !v.pausada && diags.get(v.id); return d ? [d.cap === null ? '' : `Captura de ${v.nome}: ${d.cap} fps`, d.lim === 'cpu' ? `Processador de ${v.nome} no limite` : d.lim ? `Internet de ${v.nome} no limite` : ''] : []; };
 function topo() {
   const n = Math.max(0, gente.size - 1), v = vista(), t = aoVivo().length;
   $('titulo').textContent = !naSala() ? 'Core Streaming' : !v ? 'Sala aberta' : grade ? 'Telas em grade' : v.id === eu.id ? 'Sua tela' : `Tela de ${v.nome}`;
   $('selo').hidden = !(naSala() && v);
   $('sub').textContent = conectando || (!naSala() ? 'Transmissão de tela entre amigos' : `${tempo()}  •  ${n} ${n === 1 ? 'amigo' : 'amigos'} na sala` + (t > 1 ? `  •  ${t} telas ao vivo` : ''));
-  $('saude').textContent = [ping === null ? '' : `Ping ${ping} ms`, tamanho(), eu.tela ? `Upload ${upload.toLocaleString('pt-BR', {maximumFractionDigits: 1})} Mbps` : '', eu.tela && envio && captado !== null ? `Captura ${captado} fps` : '', !eu.tela && pesado >= 3 ? 'Este aparelho não está dando conta do vídeo' : '', eu.tela && limitado ? (limitado === 'cpu' ? 'Processador no limite: diminua a qualidade' : 'Internet no limite: diminua a qualidade') : ''].filter(Boolean).join('  •  ') || 'Conectado';
+  $('saude').textContent = [ping === null ? '' : `Ping ${ping} ms`, tamanho(), eu.tela ? `Upload ${upload.toLocaleString('pt-BR', {maximumFractionDigits: 1})} Mbps` : '', eu.tela && envio && captado !== null ? `Captura ${captado} fps` : '', viaRelay ? 'Conexão indireta' : '', ...dele(v), !eu.tela && pesado >= 3 ? 'Este aparelho não está dando conta do vídeo' : '', eu.tela && limitado ? (limitado === 'cpu' ? 'Processador no limite: diminua a qualidade' : 'Internet no limite: diminua a qualidade') : ''].filter(Boolean).join('  •  ') || 'Conectado';
   $('nq').textContent = !v || grade ? '' : v.id === eu.id ? (envio ? `Saindo em ${envio[0]}p ${envio[1]}fps` : q().nome) : recebidas.get(v.id)?.info || ''; $('nq').hidden = !$('nq').textContent;
 }
 const tamanho = () => { const v = !grade && celulas.get(eu.vendo[0])?.v; return v?.videoWidth ? `Tela ${v.videoWidth}×${v.videoHeight}` : ''; };
@@ -444,7 +445,7 @@ function atualizaGente(lista) {
 function limpaSala() {
   clearTimeout(tentativa); clearInterval(relogio);
   for (const m of [saida, telas]) { m.forEach(c => c.close()); m.clear(); }
-  [...entrada.keys()].forEach(calaEntrada); gente = new Map(); minis.clear();
+  [...entrada.keys()].forEach(calaEntrada); gente = new Map(); minis.clear(); diags.clear(); viaRelay = false;
   const p = peer; peer = null; anfitriao = null; recebidas.forEach(x => x.c.close()); recebidas.clear(); ping = null; upload = 0; envio = captado = null; pesado = 0; limitado = limite1 = ''; setTimeout(() => p?.destroy(), 500);
 }
 function soltaAparelhos() {
@@ -553,7 +554,8 @@ function paraTela() {
   stream?.getTracks().forEach(t => t.stop()); stream = null; eu.tela = eu.pausada = false; minis.delete(eu.id);
   mandaTelas(); avisaEstado(); if (escolhe()) avisaEstado();
 }
-let captado = null, pesado = 0, envio = null, limitado = '', limite1 = '', repete = 0; // o que está saindo de verdade e o que está segurando a qualidade
+const diags = new Map();                 // o que cada amigo mede na própria transmissão: {cap, lim}
+let viaRelay = false, captado = null, pesado = 0, envio = null, limitado = '', limite1 = '', repete = 0; // o que está saindo de verdade e o que está segurando a qualidade
 let tirando = false; const tinta = document.createElement('canvas'); tinta.width = 320; tinta.height = 180;
 async function miniatura() {             // foto pequena da minha tela para os outros escolherem
   const t = stream?.getVideoTracks()[0]; if (!t || eu.pausada || tirando || !naSala()) return; tirando = true;
@@ -563,14 +565,15 @@ async function miniatura() {             // foto pequena da minha tela para os o
     const w = f.videoWidth || f.width, h = f.videoHeight || f.height, k = Math.min(320 / w, 180 / h), g = tinta.getContext('2d');
     g.fillStyle = '#05080f'; g.fillRect(0, 0, 320, 180); g.drawImage(f, (320 - w * k) / 2, (180 - h * k) / 2, w * k, h * k); f.close?.(); if (f.srcObject) f.srcObject = null;
     const d = tinta.toDataURL('image/jpeg', .6); if (!eu.tela) return; minis.set(eu.id, d); pessoas();
-    if (host()) manda({t: 'mini', id: eu.id, d}); else if (anfitriao?.open) anfitriao.send({t: 'mini', d});
+    if (host()) manda({t: 'mini', id: eu.id, d, x: meuDiag()}); else if (anfitriao?.open) anfitriao.send({t: 'mini', d, x: meuDiag()});
   } catch {} finally { tirando = false; }
 }
 if (!PREVIA) setInterval(miniatura, 4000);
 const miniBoa = d => typeof d === 'string' && d.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d);
-async function rtt(pc) { let v = null; try { (await pc.getStats()).forEach(r => { if (r.type === 'candidate-pair' && r.nominated && r.currentRoundTripTime !== undefined) v = r.currentRoundTripTime * 1000; }); } catch {} return v; }
+async function rtt(pc) { let v = null; try { const st = await pc.getStats(); st.forEach(r => { if (r.type !== 'candidate-pair' || !r.nominated || r.currentRoundTripTime === undefined) return; v = r.currentRoundTripTime * 1000; if ([r.localCandidateId, r.remoteCandidateId].some(k => st.get(k)?.candidateType === 'relay')) viaRelay = true; }); } catch {} return v; }
+const meuDiag = () => ({cap: captado, lim: limitado}), limpaDiag = x => ({cap: Number.isFinite(x?.cap) ? Math.max(0, Math.min(240, Math.round(x.cap))) : null, lim: ['cpu', 'bandwidth'].includes(x?.lim) ? x.lim : ''});
 async function medeRede() {
-  let soma = 0; const ps = [], motivos = [], saindo = [];
+  viaRelay = false; let soma = 0; const ps = [], motivos = [], saindo = [];
   for (const c of [...telas.values()]) {
     let b = 0; try { (await c.peerConnection.getStats()).forEach(r => { if (r.type === 'media-source' && r.kind === 'video') captado = Math.round(r.framesPerSecond || 0); if (r.type !== 'outbound-rtp') return; b += r.bytesSent;
       if (r.kind === 'video' && r.frameHeight && c.tudo !== false && !eu.pausada) { saindo.push([r.frameHeight, Math.round(r.framesPerSecond || 0)]); if (r.qualityLimitationReason === 'bandwidth' || r.qualityLimitationReason === 'cpu') motivos.push(r.qualityLimitationReason); } }); } catch {}
@@ -618,7 +621,7 @@ function chegou(conn) {
       const n = {conn, id: conn.peer, ...dados(m)};
       conexoes.set(conn, n); conn.send({t: 'ok', historico}); difunde(); publica({sis: true, texto: n.nome + ' entrou na sala'}); minis.forEach((d, id) => conn.send({t: 'mini', id, d})); pinta();
     } else if (p && m?.t === 'estado') { Object.assign(p, dados(m)); difunde(); pinta(); }
-    else if (p?.tela && m?.t === 'mini' && miniBoa(m.d)) { minis.set(p.id, m.d); manda({t: 'mini', id: p.id, d: m.d}); pessoas(); }
+    else if (p?.tela && m?.t === 'mini' && miniBoa(m.d)) { minis.set(p.id, m.d); diags.set(p.id, limpaDiag(m.x)); manda({t: 'mini', id: p.id, d: m.d, x: diags.get(p.id)}); pessoas(); }
     else if (p && m?.t === 'chat') {
       const a = Date.now(); livres = Math.min(8, livres + (a - ult) / 1000); ult = a; if (livres < 1) return; livres--;
       const texto = String(m.texto || '').trim().slice(0, 500); if (texto) publica({id: p.id, nome: p.nome, texto});
@@ -659,7 +662,7 @@ function entra() {
         $('msgs').replaceChildren(); m.historico.forEach(mensagem); clearInterval(relogio); relogio = setInterval(medeRede, 2000); pinta();
       }
       if (m?.t === 'lista') { desde = Date.now() - m.ha; atualizaGente(m.gente); pinta(); }
-      if (m?.t === 'mini' && miniBoa(m.d)) { minis.set(m.id, m.d); pessoas(); }
+      if (m?.t === 'mini' && miniBoa(m.d)) { minis.set(m.id, m.d); diags.set(m.id, limpaDiag(m.x)); pessoas(); }
       if (m?.t === 'chat') mensagem(m.m);
     }));
     c.on('close', vale(() => denovo('A conexão caiu. Tentando de novo…')));
