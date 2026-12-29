@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Core Streaming</title>
-<meta name="claude:search" content="Core Streaming: sala para transmitir a tela do computador ao vivo para amigos, pelo navegador, com o som do computador. Quem transmite escolhe a qualidade e se usa a placa de vídeo ou o processador; quem assiste escolhe a dele e pode ver várias telas em grade. Visual escuro azul e roxo. Screen sharing, live stream, WebRTC.">
+<meta name="claude:search" content="Core Streaming: sala para transmitir a tela do computador ao vivo para amigos, pelo navegador, com o som do computador. Quem transmite escolhe a qualidade e se usa a placa de vídeo ou o processador; quem assiste escolhe a resolução e os quadros dele e pode ver várias telas em grade. Visual escuro azul e roxo. Screen sharing, live stream, WebRTC.">
 <meta name="description" content="Transmita a tela do seu computador ao vivo para os amigos. É só mandar o link: ninguém precisa instalar nada.">
 <meta property="og:title" content="Core Streaming">
 <meta property="og:description" content="Transmita a tela do seu computador ao vivo para os amigos. É só mandar o link: ninguém precisa instalar nada.">
@@ -87,7 +87,7 @@ label{display:grid;gap:6px;font-weight:500}
 #stat dl{margin:0;padding:6px 12px 10px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5px 12px}#stat dt{color:var(--soft)}#stat dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
 #aviso{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px;font-size:18px;font-weight:600;background:#0a1020cc}
 #cartao{place-self:center;width:min(400px,100%);padding:20px;display:grid;gap:12px}
-.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#cartao h2{font-size:26px;line-height:1.15}#cartao p{color:var(--soft)}
+.tri{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.3fr);gap:8px}.tri select{padding:0 8px;font-size:16px}.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#cartao h2{font-size:26px;line-height:1.15}#cartao p{color:var(--soft)}
 #cartao .g{min-height:52px;font-size:17px}
 #ou{border-top:1px solid var(--line);padding-top:14px;display:flex;gap:8px;align-items:end}#ou label{flex:1}
 #pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
@@ -115,8 +115,8 @@ label{display:grid;gap:6px;font-weight:500}
         <span class="logo" role="img" aria-label="Logo do Core Streaming"></span><h2 id="cT"></h2><p id="cP"></p>
         <label>Seu nome<input id="nome" maxlength="24" autocomplete="nickname"></label>
         <label id="lSenha" hidden>Senha da sala<input id="senhaSala" type="password" autocomplete="off" maxlength="60"></label>
-        <div class="par"><label id="lQ">Qualidade<select class="qq" id="qualidade2"></select></label>
-        <label id="lM">Motor do vídeo<select class="mm"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label></div>
+        <div class="tri" id="lQ"><label>Qualidade<select class="qq" id="qualidade2"><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option></select></label><label>Quadros<select class="qf"><option value="30">30 fps</option><option value="60">60 fps</option></select></label>
+        <label>Motor do vídeo<select class="mm"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label></div>
         <button class="roxo g" id="ir"></button>
         <div id="ou"><label>Recebeu um link?<input id="codigo" autocomplete="off" placeholder="Cole aqui"></label><button type="button" id="irSala">Entrar</button></div>
       </form>
@@ -129,7 +129,7 @@ label{display:grid;gap:6px;font-weight:500}
       <div id="volG"><button id="bSom" class="ico"></button><input id="vol" type="range" min="0" max="1" step=".05" value=".3" aria-label="Volume da transmissão"><span id="volN">30%</span></div>
     </div>
   </div>
-  <div id="baixo"><label id="lQuero">Assistir em<select id="quero"></select></label><label id="lAtraso">Atraso<select id="atraso"><option value="0">Mínimo</option><option value="500">Estável (0,5 s)</option><option value="1500">Mais estável (1,5 s)</option></select></label><div id="pilula"><i data-i="sinal"></i><span id="saude"></span></div></div>
+  <div id="baixo"><label id="lQuero">Assistir em<select id="quero"></select><select id="queroF" aria-label="Quadros por segundo"><option value="0">60 fps</option><option value="30">30 fps</option></select></label><label id="lAtraso">Atraso<select id="atraso"><option value="0">Mínimo</option><option value="500">Estável (0,5 s)</option><option value="1500">Mais estável (1,5 s)</option></select></label><div id="pilula"><i data-i="sinal"></i><span id="saude"></span></div></div>
 </main>
 
 <style>
@@ -177,9 +177,9 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
   <label>Seu nome<input id="nome2" maxlength="24" autocomplete="nickname"></label>
   <div id="soHost" style="display:grid;gap:14px"><label>Senha da sala (opcional)<input id="senha" autocomplete="off" maxlength="60"></label>
   <label>Máximo de amigos<input id="limite" type="number" min="1" max="20" value="5"></label><small id="conta"></small></div>
-  <div id="soTela"><h3>Quando você transmite</h3><div class="par"><label>Qualidade<select class="qq" id="qualidade"></select></label><label>Motor do vídeo<select class="mm" id="motor"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><label>Uso de internet<select class="uu"><option value="eco">Econômico</option><option value="normal">Equilibrado</option><option value="max">Máxima qualidade</option></select></label><label>Se faltar internet<select id="foco"><option value="equilibrio">Manter resolução</option><option value="nitidez">Mais nitidez (textos)</option><option value="fluidez">Baixar resolução</option></select></label></div></div>
+  <div id="soTela"><h3>Quando você transmite</h3><div class="par"><label>Qualidade<select class="qq" id="qualidade"><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option></select></label><label>Quadros<select class="qf"><option value="30">30 fps</option><option value="60">60 fps</option></select></label><label>Motor do vídeo<select class="mm" id="motor"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><label>Uso de internet<select class="uu"><option value="eco">Econômico</option><option value="normal">Equilibrado</option><option value="max">Máxima qualidade</option></select></label><label style="grid-column:1/-1">Se faltar internet<select id="foco"><option value="equilibrio">Manter resolução</option><option value="nitidez">Mais nitidez (textos)</option><option value="fluidez">Baixar resolução</option></select></label></div></div>
   <button class="roxo">Pronto</button></form></dialog>
-<dialog id="dlgTela"><form method="dialog"><h2>Mostrar minha tela</h2><label>Qualidade da transmissão<select class="qq" id="qualidade3"></select></label><label>Motor do vídeo<select class="mm"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><small>A placa de vídeo costuma ser melhor para jogos. Se a imagem ficar ruim, experimente o Automático.</small><label>Uso de internet<select class="uu"><option value="eco">Econômico</option><option value="normal">Equilibrado</option><option value="max">Máxima qualidade</option></select></label><small id="custo"></small><button class="roxo" id="escolheTela" type="button">Escolher a tela</button><button value="">Cancelar</button></form></dialog>
+<dialog id="dlgTela"><form method="dialog"><h2>Mostrar minha tela</h2><div class="par"><label>Qualidade<select class="qq" id="qualidade3"><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option></select></label><label>Quadros<select class="qf"><option value="30">30 fps</option><option value="60">60 fps</option></select></label></div><label>Motor do vídeo<select class="mm"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><small>A placa de vídeo costuma ser melhor para jogos. Se a imagem ficar ruim, experimente o Automático.</small><label>Uso de internet<select class="uu"><option value="eco">Econômico</option><option value="normal">Equilibrado</option><option value="max">Máxima qualidade</option></select></label><small id="custo"></small><button class="roxo" id="escolheTela" type="button">Escolher a tela</button><button value="">Cancelar</button></form></dialog>
 <dialog id="dlgAv"><form method="dialog"><h2>Seu avatar</h2><div id="avs"></div>
   <input type="file" id="avArq" accept="image/png,image/jpeg,image/webp,image/gif" hidden><button type="button" id="avEnvia">Enviar minha imagem</button><small>PNG, JPG, WEBP ou GIF, até 1 MB. A imagem é cortada em quadrado e aparece para quem está na sala.</small><p id="avErro" role="alert" hidden></p>
   <button class="roxo">Pronto</button></form></dialog>
@@ -193,17 +193,17 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 // Se algumas redes não conectarem, coloque aqui o seu servidor TURN, por exemplo:
 // const REDE = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:...',username:'...',credential:'...'}]}};
 const REDE = {};
-const VERSAO = 2026122902;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
-const QUALIDADES = {                    // mbps: taxa máxima por pessoa; jogo rápido precisa de mais
-  leve:  {nome:'720p 30fps',  h:720,  fps:30, mbps:4},
-  leve60:{nome:'720p 60fps',  h:720,  fps:60, mbps:6},
-  jogo:  {nome:'900p 60fps',  h:900,  fps:60, mbps:9},
-  media: {nome:'1080p 30fps', h:1080, fps:30, mbps:8},
-  alta:  {nome:'1080p 60fps', h:1080, fps:60, mbps:12},
-  extra: {nome:'1080p 60fps máxima', h:1080, fps:60, mbps:20},
-  max:   {nome:'1440p 60fps', h:1440, fps:60, mbps:25},
+const VERSAO = 2026122903;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
+const QUALIDADES = {                    // mbps: taxa máxima por pessoa
+  leve:   {nome:'720p 30fps',  h:720,  fps:30, mbps:4},
+  leve60: {nome:'720p 60fps',  h:720,  fps:60, mbps:6},
+  media:  {nome:'1080p 30fps', h:1080, fps:30, mbps:8},
+  alta:   {nome:'1080p 60fps', h:1080, fps:60, mbps:12},
+  max30:  {nome:'1440p 30fps', h:1440, fps:30, mbps:14},
+  max:    {nome:'1440p 60fps', h:1440, fps:60, mbps:25},
 };
-const TAXA = {480: 3, 720: 6, 900: 9, 1080: 12, 1440: 20}; // para quem pede para assistir em resolução menor
+const chaveQ = (h, fps) => Object.keys(QUALIDADES).find(k => QUALIDADES[k].h === +h && QUALIDADES[k].fps === +fps) || 'alta';
+const TAXA = {480: 3, 720: 6, 1080: 12, 1440: 20}; // para quem pede para assistir em resolução menor
 const PREFIXO = 'tela-ao-vivo-';
 const PREVIA = self !== top;            // dentro do Claude a captura é bloqueada: mostra exemplo
 
@@ -248,7 +248,7 @@ const vols = new Map(), volume = id => vols.get(id) ?? VOLUME, pct = v => Math.r
 let grade = false, comSom = new Set(); // na grade, só estas telas tocam som
 const recebidas = new Map(), celulas = new Map(); // telas dos outros que estou assistindo: id -> {c, s, info}
 let desde = 0, mudoTela = false, somMeu = true, ping = null, upload = 0, superficie = '', saiu = true;
-const eu = {id: 'eu', nome: '', tela: false, pausada: false, vendo: [], cheia: null, quero: 0, qual: 'alta'}; // quero: altura que prefiro assistir (0 = original)
+const eu = {id: 'eu', nome: '', tela: false, pausada: false, vendo: [], cheia: null, quero: 0, fps: 0, qual: 'alta'}; // quero: altura que prefiro assistir (0 = original); fps: 30 se prefiro 30 quadros
 let gente = new Map();
 const conexoes = new Map(), telas = new Map(), fichas = new Map();
 let meuAvatar = avBom(guarda0('avatar'));
@@ -257,7 +257,7 @@ const guarda = (k, v) => { try { return v === undefined ? localStorage.getItem('
 const erro = t => { $('erro').textContent = t || ''; $('erro').hidden = !t; };
 let tNota; const nota = t => { $('nota').textContent = t; $('nota').hidden = false; clearTimeout(tNota); tNota = setTimeout(() => $('nota').hidden = true, 2500); };
 const podeTela = PREVIA || !!navigator.mediaDevices?.getDisplayMedia;
-const q = () => QUALIDADES[$('qualidade').value];
+const q = () => QUALIDADES[eu.qual];
 const limite = () => Math.min(20, Math.max(1, parseInt($('limite').value) || 5));
 const limpaNome = n => String(n || '').trim().slice(0, 24) || 'Visitante';
 const cor = n => ['#c2415d', '#2f7d8c', '#a05a1c', '#4f63c9', '#2f7f4f', '#8c4bb0'][[...n].reduce((s, c) => s + c.codePointAt(0), 0) % 6];
@@ -297,7 +297,7 @@ function pinta() {
   const conv = modo === 'convite';
   $('cT').textContent = conv ? 'Você foi convidado para a sala' : 'Mostre sua tela para os amigos';
   $('cP').textContent = conv ? 'Coloque seu nome e entre. Você também pode mostrar a sua tela.' : 'Escolha o que mostrar e mande o link. Na sala, todos podem mostrar a própria tela.';
-  $('ir').innerHTML = conv ? 'Entrar na sala' : ic('tela') + 'Transmitir minha tela'; $('ou').hidden = conv; $('lQ').hidden = $('lM').hidden = conv || !podeTela; opcoesQuero(v);
+  $('ir').innerHTML = conv ? 'Entrar na sala' : ic('tela') + 'Transmitir minha tela'; $('ou').hidden = conv; $('lQ').hidden = conv || !podeTela; opcoesQuero(v);
   telasNoPalco(s);
   const a = conectando || (s && !v ? 'Ninguém está mostrando a tela agora' : '');
   $('aviso').hidden = !a; $('avisoT').textContent = a;
@@ -317,8 +317,9 @@ bt('bSom', som ? 'som' : 'somx', minha ? (temSom ? 'Enviar som' : 'Tela sem som'
 }
 function opcoesQuero(v) {                // só oferece o que quem transmite está mandando, ou menos
   const outro = !!v && (grade || v.id !== eu.id); $('lQuero').hidden = $('lAtraso').hidden = !outro; if (!outro) return;
-  const o = !grade && QUALIDADES[v.qual], max = o ? o.h : 1440, html = `<option value="0">Original${o ? ` (${o.nome})` : ''}</option>` + Object.keys(TAXA).map(Number).filter(h => h < max || grade && h === max).reverse().map(h => `<option value="${h}">${h}p</option>`).join('');
+  const o = !grade && QUALIDADES[v.qual], max = o ? o.h : 1440, html = `<option value="0">Original${o ? ` (${o.h}p)` : ''}</option>` + Object.keys(TAXA).map(Number).filter(h => h < max || grade && h === max).reverse().map(h => `<option value="${h}">${h}p</option>`).join('');
   if ($('quero').dataset.h !== html) { $('quero').innerHTML = html; $('quero').dataset.h = html; }
+  $('queroF').hidden = !!o && o.fps <= 30; $('queroF').value = eu.fps;
   $('quero').value = eu.quero; if ($('quero').selectedIndex < 0) $('quero').value = 0;
 }
 function telasNoPalco(s) {
@@ -395,7 +396,7 @@ function pessoas() {
     f.foto.setAttribute('aria-label', p.tela ? 'Assistir à tela de ' + p.nome : p.nome + ' não está mostrando a tela');
   }
 }
-const estadoMeu = () => ({nome: eu.nome, tela: eu.tela, pausada: eu.pausada, vendo: eu.vendo, cheia: eu.cheia, quero: eu.quero, qual: eu.qual});
+const estadoMeu = () => ({nome: eu.nome, tela: eu.tela, pausada: eu.pausada, vendo: eu.vendo, cheia: eu.cheia, quero: eu.quero, fps: eu.fps, qual: eu.qual});
 function avisaEstado() {
   if (gente.has(eu.id)) gente.set(eu.id, {...gente.get(eu.id), ...eu});
   if (!PREVIA) { if (host()) difunde(); else if (anfitriao?.open) anfitriao.send({t: 'estado', ...estadoMeu()}); }
@@ -430,6 +431,7 @@ const captura = s => navigator.mediaDevices.getDisplayMedia({
 // cada pessoa recebe na altura que pediu; na grade, sem pedido, até 720p; em tela cheia, a original
 function altura(id) { const p = gente.get(id), max = q().h; if (!p) return max; if (p.quero) return Math.min(max, p.quero); return p.vendo?.length < 2 || p.cheia === eu.id ? max : Math.min(720, max); }
 const USO = {eco: .45, normal: .7, max: 1}; let uso = 'normal', ritmo = 1; const capturas = [];
+const quadros = id => gente.get(id)?.fps === 30 ? 30 : q().fps; // quem assiste pode pedir só 30 fps
 const taxa = () => q().mbps * USO[uso];
 function veRitmo() {                      // jogo a 30 fps não precisa da taxa de 60: usa a maior captura dos últimos 20 segundos
   if (!captado || eu.pausada) return; capturas.push(captado); if (capturas.length > 10) capturas.shift();
@@ -438,20 +440,20 @@ function veRitmo() {                      // jogo a 30 fps não precisa da taxa 
 // a resolução escolhida é mantida; se o FPS despencar, usa primeiro a internet que sobra e só depois deixa o navegador baixar a resolução por um tempo
 function cuida(c, fps) {
   if (foco() === 'fluidez' || eu.pausada || !(captado > 20) || !c.saindo) return;
-  if (fps < captado * .55) { c.bom = 0; c.ruim = (c.ruim || 0) + 1; } else { c.ruim = 0; c.bom = (c.bom || 0) + 1; }
+  if (fps < Math.min(captado, c.fps || 60) * .55) { c.bom = 0; c.ruim = (c.ruim || 0) + 1; } else { c.ruim = 0; c.bom = (c.bom || 0) + 1; }
   if (c.ruim >= 2) { c.ruim = 0; if (!c.max && c.livre > c.teto * 1.15) c.extra = (c.extra || 1) * 1.35; else if (c.codec === 'video/H264' && NUCLEOS >= 8 && !forca.has(c.peer)) { forca.set(c.peer, ['AV1', 'VP9', 'H264']); return ligaTela(c.peer); } else if (!c.queda) { c.queda = 1; c.espera = Math.min(300, (c.espera || 15) * 2); } else return; ajusta(c); }
   else if (c.queda && c.bom >= c.espera) { c.bom = 0; c.queda = 0; ajusta(c); }
   else if (!c.queda && c.extra > 1 && c.bom >= 60) { c.bom = 0; c.extra = Math.max(1, c.extra / 1.35); ajusta(c); }
 }
 async function ajusta(c) {
   if (!c) return; const pc = c.peerConnection, pedido = altura(c.peer), alt = pedido;
-  const cheia = alt === q().h ? q().mbps : Math.min(q().mbps, (TAXA[alt] || 4) * (q().fps > 30 ? 1 : .67)), passo = q().fps > 30 ? ritmo : 1, mb = Math.min(cheia * passo, cheia * USO[uso] * passo * (c.extra || 1));
-  c.alvo = pedido; c.saindo = alt; c.teto = mb * 1e6; c.max = mb >= cheia * passo * .99; // aplica resolução, fps e taxa
+  const cheia = alt === q().h ? q().mbps : Math.min(q().mbps, (TAXA[alt] || 4) * (q().fps > 30 ? 1 : .67)), fps = quadros(c.peer), passo = q().fps <= 30 ? 1 : fps <= 30 ? Math.min(ritmo, .6) : ritmo, mb = Math.min(cheia * passo, cheia * USO[uso] * passo * (c.extra || 1));
+  c.fps = fps; c.alvo = pedido; c.saindo = alt; c.teto = mb * 1e6; c.max = mb >= cheia * passo * .99; // aplica resolução, fps e taxa
   for (const s of pc?.getSenders() || []) {
     if (!s.track) continue;
     const p = s.getParameters(); if (!p.encodings?.length) continue;
     const e = p.encodings[0];
-    if (s.track.kind === 'video') { p.degradationPreference = foco() === 'fluidez' || c.queda ? 'maintain-framerate' : 'maintain-resolution'; e.priority = e.networkPriority = 'high'; e.maxBitrate = mb * 1e6; e.maxFramerate = q().fps; e.scaleResolutionDownBy = Math.max(1, (s.track.getSettings().height || 0) / alt); }
+    if (s.track.kind === 'video') { p.degradationPreference = foco() === 'fluidez' || c.queda ? 'maintain-framerate' : 'maintain-resolution'; e.priority = e.networkPriority = 'high'; e.maxBitrate = mb * 1e6; e.maxFramerate = fps; e.scaleResolutionDownBy = Math.max(1, (s.track.getSettings().height || 0) / alt); }
     else e.maxBitrate = 128000;
     try { await s.setParameters(p); } catch (x) { console.warn(x); }
   }
@@ -492,7 +494,7 @@ function ligaTela(id) {
   velha?.close();
 }
 function mandaTelas() {
-  for (const [id, c] of telas) if (!stream || !gente.get(id)?.vendo?.includes(eu.id)) { telas.delete(id); c.close(); } else if (c.alvo && c.alvo !== altura(id)) { c.queda = c.ruim = 0; ajusta(c); }
+  for (const [id, c] of telas) if (!stream || !gente.get(id)?.vendo?.includes(eu.id)) { telas.delete(id); c.close(); } else if (c.alvo && (c.alvo !== altura(id) || c.fps !== quadros(id))) { c.queda = c.ruim = 0; ajusta(c); }
   if (stream && peer) for (const p of gente.values()) if (p.id !== eu.id && p.vendo?.includes(eu.id) && !telas.has(p.id)) ligaTela(p.id);
 }
 // um pequeno atraso dá tempo de o vídeo se recuperar de falhas da rede sem engasgar
@@ -555,11 +557,11 @@ async function medeRede() {
   viaRelay = false; let soma = 0; const ps = [], motivos = [], saindo = [];
   for (const c of [...telas.values()]) {
     let b = 0, livre = 0; try { const st = await c.peerConnection.getStats(); st.forEach(r => { if (r.type === 'candidate-pair' && r.nominated) livre = Math.max(livre, r.availableOutgoingBitrate || 0); }); st.forEach(r => { if (r.type === 'media-source' && r.kind === 'video') captado = Math.round(r.framesPerSecond || 0); if (r.type !== 'outbound-rtp') return; b += r.bytesSent;
-      if (r.kind === 'video' && r.frameHeight && !eu.pausada) { saindo.push([r.frameHeight, Math.round(r.framesPerSecond || 0)]); c.fpsV = r.framesPerSecond || 0; c.codec = st.get(r.codecId)?.mimeType; if (r.qualityLimitationReason === 'bandwidth' && !(c.teto && livre >= c.teto * .95) || r.qualityLimitationReason === 'cpu') motivos.push(r.qualityLimitationReason); if (r.powerEfficientEncoder !== undefined) compressor = r.powerEfficientEncoder ? 'placa de vídeo' : 'processador'; } }); } catch {}
+      if (r.kind === 'video' && r.frameHeight && !eu.pausada) { saindo.push([r.frameHeight, Math.round(r.framesPerSecond || 0), c.fps || 60]); c.fpsV = r.framesPerSecond || 0; c.codec = st.get(r.codecId)?.mimeType; if (r.qualityLimitationReason === 'bandwidth' && !(c.teto && livre >= c.teto * .95) || r.qualityLimitationReason === 'cpu') motivos.push(r.qualityLimitationReason); if (r.powerEfficientEncoder !== undefined) compressor = r.powerEfficientEncoder ? 'placa de vídeo' : 'processador'; } }); } catch {}
     c.livre = livre; if (c.fpsV !== undefined) cuida(c, c.fpsV); if (c.bytes) soma += Math.max(0, b - c.bytes); c.bytes = b; const v = await rtt(c.peerConnection); if (v !== null) ps.push(v);
   }
   envio = saindo.length ? saindo.sort((a, b) => b[0] - a[0])[0] : null; const m = motivos.includes('cpu') ? 'cpu' : motivos[0] || ''; repete = m && m === limite1 ? repete + 1 : 0; limite1 = m; limitado = repete >= 3 ? m : '';
-  lento = envio && captado > 20 && envio[1] < captado * .6 ? lento + 1 : 0;
+  lento = envio && captado > 20 && envio[1] < Math.min(captado, envio[2]) * .6 ? lento + 1 : 0;
   upload = soma * 8 / 2e6; veRitmo(); if (recebidas.size) ps.length = 0; let ruim = false;
   for (const x of [...recebidas.values()]) {
     const pc = x.c.peerConnection; if (!pc) continue; const v = await rtt(pc); if (v !== null) ps.push(v);
@@ -639,11 +641,11 @@ function abreSala() {
 }
 const manda = m => conexoes.forEach(p => p.conn.open && p.conn.send(m));
 function difunde() {
-  const lista = [{...eu, host: true}, ...[...conexoes.values()].map(({id, nome, tela, pausada, vendo, cheia, quero, qual}) => ({id, nome, tela, pausada, vendo, cheia, quero, qual}))];
+  const lista = [{...eu, host: true}, ...[...conexoes.values()].map(({id, nome, tela, pausada, vendo, cheia, quero, fps, qual}) => ({id, nome, tela, pausada, vendo, cheia, quero, fps, qual}))];
   manda({t: 'lista', gente: lista, ha: Date.now() - desde}); atualizaGente(lista);
 }
 function publica(texto) { nota(texto); manda({t: 'nota', texto}); }
-const dados = m => ({nome: limpaNome(m.nome), tela: !!m.tela, pausada: !!m.pausada, vendo: (Array.isArray(m.vendo) ? m.vendo : []).filter(x => typeof x === 'string').slice(0, MAX_GRADE).map(x => x.slice(0, 80)), cheia: typeof m.cheia === 'string' ? m.cheia.slice(0, 80) : null, quero: TAXA[m.quero] ? +m.quero : 0, qual: Object.hasOwn(QUALIDADES, m.qual) ? m.qual : null});
+const dados = m => ({nome: limpaNome(m.nome), tela: !!m.tela, pausada: !!m.pausada, vendo: (Array.isArray(m.vendo) ? m.vendo : []).filter(x => typeof x === 'string').slice(0, MAX_GRADE).map(x => x.slice(0, 80)), cheia: typeof m.cheia === 'string' ? m.cheia.slice(0, 80) : null, quero: TAXA[m.quero] ? +m.quero : 0, fps: m.fps === 30 ? 30 : 0, qual: Object.hasOwn(QUALIDADES, m.qual) ? m.qual : null});
 function chegou(conn) {
   conn.on('data', m => {
     const p = conexoes.get(conn);
@@ -707,10 +709,11 @@ function entra() {
 }
 
 // ---------- Botões ----------
-const seletores = [...document.querySelectorAll('.qq')], opcoesQ = Object.entries(QUALIDADES).map(([k, v]) => `<option value="${k}">${v.nome}</option>`).join(''); seletores.forEach(e => e.innerHTML = opcoesQ);
-$('qualidade').value = QUALIDADES[guarda('q')] ? guarda('q') : 'alta';
-const igualaQ = () => { eu.qual = $('qualidade').value; seletores.forEach(e => e.value = eu.qual); $('custo').textContent = `Usa até ${Math.round(taxa())} Mbps do seu upload por pessoa assistindo.`; }; igualaQ();
-seletores.slice(0).forEach(e => { if (e.id !== 'qualidade') e.onchange = () => { $('qualidade').value = e.value; $('qualidade').onchange(); }; });
+const alturas = [...document.querySelectorAll('.qq')], ritmos = [...document.querySelectorAll('.qf')];
+eu.qual = QUALIDADES[guarda('q')] ? guarda('q') : 'alta';
+const igualaQ = () => { alturas.forEach(e => e.value = q().h); ritmos.forEach(e => e.value = q().fps); $('custo').textContent = `Usa até ${Math.round(taxa())} Mbps do seu upload por pessoa assistindo.`; }; igualaQ();
+alturas.forEach(e => e.onchange = () => mudaQ(e.value, q().fps)); ritmos.forEach(e => e.onchange = () => mudaQ(q().h, e.value));
+eu.fps = guarda('fps') === '30' ? 30 : 0; $('queroF').onchange = () => { eu.fps = +$('queroF').value; guarda('fps', eu.fps); avisaEstado(); };
 eu.quero = TAXA[guarda('quero')] ? +guarda('quero') : 0;
 $('atraso').value = ['0', '500', '1500'].includes(guarda('atraso')) ? guarda('atraso') : '500';
 $('atraso').onchange = () => { guarda('atraso', $('atraso').value); poeAtraso(); };
@@ -721,11 +724,11 @@ const motores = [...document.querySelectorAll('.mm')], igualaM = v => motores.fo
 motores.forEach(e => e.onchange = async () => { igualaM(e.value); guarda('motor', e.value); compressor = ''; await escolheCodec(); });
 $('foco').value = ['nitidez', 'fluidez'].includes(guarda('foco')) ? guarda('foco') : 'equilibrio';
 $('foco').onchange = async () => { telas.forEach(c => { c.queda = 0; }); guarda('foco', foco()); dica(); await escolheCodec(); telas.forEach(ajusta); };
-$('qualidade').onchange = async () => {
-  igualaQ(); guarda('q', eu.qual); telas.forEach(c => { c.queda = c.ruim = c.bom = 0; c.extra = 1; }); if (naSala()) avisaEstado(); topo(); await escolheCodec();
+async function mudaQ(h, fps) {
+  eu.qual = chaveQ(h, fps); igualaQ(); conta(); guarda('q', eu.qual); telas.forEach(c => { c.queda = c.ruim = c.bom = 0; c.extra = 1; }); if (naSala()) avisaEstado(); topo(); await escolheCodec();
   try { await stream?.getVideoTracks()[0]?.applyConstraints({height: {ideal: q().h}, frameRate: {ideal: q().fps, max: 60}}); } catch {}
   telas.forEach(ajusta);
-};
+}
 escolheCodec();
 $('limite').oninput = conta;
 const mudaNome = n => { eu.nome = limpaNome(n); guarda('nome', eu.nome); };
@@ -801,7 +804,7 @@ function demo(m) {
   erro(); conectando = ''; modo = m; eu.id = 'eu'; eu.nome ||= 'Leandro'; eu.pausada = false; eu.tela = m === 'host'; grade = false; mudoTela = false; fichas.forEach(f => f.li.remove()); fichas.clear();
   if (m === 'inicio') { gente = new Map(); eu.vendo = []; return pinta(); }
   const h = m === 'host', n = ['Leo', 'Julia', 'Pedro', 'Mariana', 'Lucas'];
-  gente = new Map([['eu', {...eu, host: h}], ...n.map((x, i) => [x, {id: x, nome: x, tela: x === 'Leo' || x === 'Mariana', qual: x === 'Leo' ? 'alta' : 'jogo', host: !h && !i}])]);
+  gente = new Map([['eu', {...eu, host: h}], ...n.map((x, i) => [x, {id: x, nome: x, tela: x === 'Leo' || x === 'Mariana', qual: x === 'Leo' ? 'alta' : 'leve60', host: !h && !i}])]);
   eu.vendo = [h ? 'eu' : 'Leo']; ['eu', 'Leo', 'Mariana'].forEach(id => { exemplo(id); }); superficie = 'Tela inteira'; desde = Date.now() - 5055000; ping = 14; upload = 5 * q().mbps; recebidas.set('Leo', {info: '1080p 60fps', c: {close() {}}}).set('Mariana', {info: '1080p 60fps', c: {close() {}}});
   $('link').textContent = 'corestreaming.github.io/#k7m2q9'; $('copiar').disabled = $('convidar').disabled = false;
   Object.entries({Leo: 'raposa', Julia: 'gato', Pedro: 'robo', Mariana: 'coruja'}).forEach(x => avatares.set(...x));
