@@ -67,7 +67,7 @@ label{display:grid;gap:6px;font-weight:500}
   <button id="mini" class="ico" aria-label="Core Streaming: voltar ao início"><span class="logo"></span></button>
   <div class="t"><h1><span id="titulo">Core Streaming</span><span id="selo" hidden>AO VIVO</span></h1><div id="sub" role="status"></div></div>
   <div class="b">
-    <button id="convidar"><i data-i="mais"></i>Convidar amigos</button>
+    <button id="doar"><i data-i="coracao"></i>Apoiar</button>
     <button class="ico" id="ajustes" aria-label="Ajustes"><i data-i="ajuste"></i></button>
     <button class="av" id="meuAv" aria-label="Escolher avatar" title="Escolher avatar"></button>
   </div>
@@ -180,6 +180,7 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
 #convite{border:1px solid var(--line);border-radius:10px;padding:12px}#convite h3{color:var(--ink);font-weight:600;display:flex;align-items:center;gap:8px}
 #convite div{display:flex;gap:4px;background:var(--pn2);border-radius:8px;align-items:center;padding-left:10px}#link{flex:1;font-size:14px;overflow-wrap:anywhere;padding:8px 0;line-height:1.35}
 dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,92vw)}dialog::backdrop{background:#050912b3}dialog form{display:grid;gap:14px}dialog small{color:var(--soft);font-size:14px}
+#dlgDoar{text-align:center}#dlgDoar .quem{font-weight:600;font-size:17px}#dlgDoar .s{color:var(--soft);font-size:14px}#qr{background:#fff;border-radius:10px;padding:12px;display:flex;justify-content:center}#qr img{display:block;width:216px;height:216px;image-rendering:pixelated}
 #nota{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#eef1f8;color:#161d2c;font-weight:600;border-radius:9px;padding:10px 16px;z-index:5}
 @media(min-width:1080px){#lado{border:0;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}#lado{gap:14px}#lado .op{min-height:40px}#encerrar,#banner{flex:none}#visitas{margin-top:auto;flex:none}#visitas[hidden]+#banner{margin-top:auto}}
 </style>
@@ -206,6 +207,13 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 <dialog id="dlgAv"><form method="dialog"><h2>Seu avatar</h2><div id="avs"></div>
   <input type="file" id="avArq" accept="image/png,image/jpeg,image/webp,image/gif" hidden><button type="button" id="avEnvia">Enviar minha imagem</button><small>PNG, JPG, WEBP ou GIF, até 1 MB. A imagem é cortada em quadrado e aparece para quem está na sala.</small><p id="avErro" role="alert" hidden></p>
   <button class="roxo">Pronto</button></form></dialog>
+<dialog id="dlgDoar"><form method="dialog"><h2>Gostou? Apoie o projeto ❤</h2>
+  <p class="quem">Leandro Boletti Alves</p><p class="s">Banco: Nubank (260)</p>
+  <div id="qr" aria-label="QR Code para doação via Pix"></div>
+  <p class="s">Aponte a câmera do seu banco para o QR Code, ou copie o código abaixo. Você doa a quantia que quiser. Obrigado pelo apoio! ❤</p>
+  <button type="button" class="roxo" id="copiaPix">Copiar código Pix</button>
+  <button>Fechar</button>
+</form></dialog>
 <dialog id="dlgSair"><form method="dialog"><h2>Voltar ao início?</h2><p id="tSair"></p><button class="roxo" value="">Continuar na sala</button><button class="verm" value="sim">Sair e voltar ao início</button></form></dialog>
 <div id="nota" role="status" hidden></div>
 
@@ -216,7 +224,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 // Se algumas redes não conectarem, coloque aqui o seu servidor TURN, por exemplo:
 // const REDE = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:...',username:'...',credential:'...'}]}};
 const REDE = {};
-const VERSAO = 2026122908;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
+const VERSAO = 2026122909;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
 const QUALIDADES = {                    // mbps: limite de upload por pessoa, já com o som
   leve:   {nome:'720p 30fps',  h:720,  fps:30, mbps:3.5},
   leve60: {nome:'720p 60fps',  h:720,  fps:60, mbps:4.5},
@@ -240,7 +248,7 @@ const I = {
   aba:'<path d="M3 19V6a1 1 0 0 1 1-1h6l2 4h8a1 1 0 0 1 1 1v9z"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   som:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', somx:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
   pausa:'<path d="M8 5v14M16 5v14"/>', play:'<path d="M7 5l12 7-12 7z"/>', esq:'<path d="M15 5l-7 7 7 7"/>', dir:'<path d="M9 5l7 7-7 7"/>', grade:'<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/>', menor:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
-  mais:'<path d="M12 5v14M5 12h14"/>', vivo:'<circle cx="12" cy="12" r="2"/><path d="M8 16a5.500 5.500 0 0 1 0-8M16 8a5.500 5.500 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>', cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ajuste:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  mais:'<path d="M12 5v14M5 12h14"/>', coracao:'<path d="M12 20C12 20 3.5 15 3.5 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.5 1.8C20.5 15 12 20 12 20z"/>', vivo:'<circle cx="12" cy="12" r="2"/><path d="M8 16a5.500 5.500 0 0 1 0-8M16 8a5.500 5.500 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>', cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ajuste:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   copiar:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>', link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
   enviar:'<path d="M20 4L4 11l7 3 3 7z"/>', cheia:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', sair:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   riso:'<circle cx="12" cy="12" r="9"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9.5v.01M15 9.5v.01"/>', sinal:'<path d="M5 19v-4M10 19v-8M15 19V8M20 19V5"/>',
@@ -316,7 +324,7 @@ function pinta() {
   const s = naSala(), v = s ? vista() : null, minha = !grade && v?.id === eu.id, ini = modo === 'inicio';
   $('cartao').hidden = s || !!conectando; $('palco').classList.toggle('livre', !$('cartao').hidden);
   $('pe').hidden = $('baixo').hidden = !s;
-  for (const id of ['convite', 'convidar', 'encerrar']) $(id).hidden = !s;
+  for (const id of ['convite', 'encerrar']) $(id).hidden = !s;
   $('gTelas').hidden = !(podeTela && (s || ini)); $('soTela').style.display = podeTela && (s || ini) ? 'grid' : 'none';
   $('encerrar').innerHTML = ic('sair') + (host() ? 'Encerrar sala' : 'Sair da sala');
   $('soHost').style.display = host() || ini ? 'grid' : 'none';
@@ -659,9 +667,9 @@ procuraVersao(); setInterval(procuraVersao, 300000);
 function abreSala() {
   modo = 'host';
   sala = Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
-  eu.id = PREFIXO + sala; eu.vendo = [eu.id]; desde = Date.now(); $('link').textContent = 'Criando a sala…'; $('copiar').disabled = $('convidar').disabled = true;
+  eu.id = PREFIXO + sala; eu.vendo = [eu.id]; desde = Date.now(); $('link').textContent = 'Criando a sala…'; $('copiar').disabled = true;
   const meu = peer = new Peer(eu.id, REDE);
-  peer.on('open', () => { if (peer !== meu) return; $('link').textContent = location.href.split('#')[0] + '#' + sala; $('copiar').disabled = $('convidar').disabled = false; erro(); });
+  peer.on('open', () => { if (peer !== meu) return; $('link').textContent = location.href.split('#')[0] + '#' + sala; $('copiar').disabled = false; erro(); });
   peer.on('connection', chegou);
   peer.on('call', c => chegouTela(c));
   peer.on('disconnected', () => setTimeout(() => peer === meu && !meu.destroyed && meu.reconnect(), 2000));
@@ -719,7 +727,7 @@ function entra() {
       if (m?.t === 'removido') fora('Você foi removido da sala.');
       if (m?.t === 'fim') fora('A sala foi encerrada.');
       if (m?.t === 'ok') {
-        clearTimeout(tentativa); conectando = ''; modo = 'dentro'; c.send({t: 'avatar', a: meuAvatar}); if (m.v !== VERSAO) comparaVersao(m.v); $('link').textContent = location.href; $('copiar').disabled = $('convidar').disabled = false;
+        clearTimeout(tentativa); conectando = ''; modo = 'dentro'; c.send({t: 'avatar', a: meuAvatar}); if (m.v !== VERSAO) comparaVersao(m.v); $('link').textContent = location.href; $('copiar').disabled = false;
         clearInterval(relogio); relogio = setInterval(medeRede, 2000); pinta();
       }
       if (m?.t === 'lista') { desde = Date.now() - m.ha; atualizaGente(m.gente); pinta(); }
@@ -807,6 +815,18 @@ async function contaVisita() {            // cada navegador conta uma vez por di
 }
 contaVisita();
 
+// ---------- Doação (mesma chave Pix do CoreBar) ----------
+const PIX = '00020126580014br.gov.bcb.pix013682452509-b068-4dfa-b7b2-932428c9975d5204000053039865802BR5921LEANDRO BOLETTI ALVES6006BRASIL62070503***6304CDB4';
+let qrLib = null; const qrPronto = () => self.qrcode ? Promise.resolve() : qrLib ||= new Promise((ok, no) => { const e = cria('script'); e.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; e.onload = ok; e.onerror = () => { qrLib = null; e.remove(); no(); }; document.head.append(e); });
+async function mostraDoar() {
+  $('copiaPix').textContent = 'Copiar código Pix'; $('dlgDoar').showModal();
+  if ($('qr').dataset.ok) return;
+  try { await qrPronto(); const q = qrcode(0, 'M'); q.addData(PIX); q.make(); $('qr').innerHTML = q.createImgTag(5, 8); $('qr').dataset.ok = '1'; }
+  catch { $('qr').innerHTML = '<p class="s">Não foi possível carregar o QR Code. Use o botão de copiar o código Pix.</p>'; }
+}
+$('doar').onclick = mostraDoar;
+$('copiaPix').onclick = async () => { try { await navigator.clipboard.writeText(PIX); $('copiaPix').textContent = 'Código Pix copiado. Obrigado! ❤'; } catch { getSelection().removeAllRanges(); nota('Copie o código Pix do QR Code manualmente.'); } };
+
 // ---------- Botões ----------
 const alturas = [...document.querySelectorAll('.qq')], ritmos = [...document.querySelectorAll('.qf')];
 eu.qual = QUALIDADES[guarda('q')] ? guarda('q') : 'alta';
@@ -852,7 +872,7 @@ $('bSom').onclick = () => { if (!grade && eu.vendo[0] === eu.id) { somMeu = !som
 $('bPausa').onclick = () => { eu.pausada = !eu.pausada; faixasMinhas(); avisaEstado(); };
 $('bCheia').onclick = () => { const c = celulas.get(eu.vendo[0]); if (grade) telaCheia($('palco'), c?.v); else if (c) telaCheia(c.el, c.v); };
 $('vol').oninput = () => mudaVolume(eu.vendo.filter(id => id !== eu.id), +$('vol').value);
-$('copiar').onclick = $('convidar').onclick = async () => { try { await navigator.clipboard.writeText($('link').textContent); nota('Link copiado. Mande para os amigos!'); } catch { getSelection().selectAllChildren($('link')); nota('Selecionei o link: copie com Ctrl+C'); } };
+$('copiar').onclick = async () => { try { await navigator.clipboard.writeText($('link').textContent); nota('Link copiado. Mande para os amigos!'); } catch { getSelection().selectAllChildren($('link')); nota('Selecionei o link: copie com Ctrl+C'); } };
 function sai() { if (host()) return encerra(); if (PREVIA) return demo('inicio'); fora('', 'inicio'); sala = null; eu.id = 'eu'; history.replaceState(null, '', location.pathname + location.search); }
 $('encerrar').onclick = sai;
 $('marca').onclick = $('mini').onclick = () => {
@@ -909,7 +929,7 @@ function demo(m) {
   const h = m === 'host', n = ['Leo', 'Julia', 'Pedro', 'Mariana', 'Lucas'];
   gente = new Map([['eu', {...eu, host: h}], ...n.map((x, i) => [x, {id: x, nome: x, tela: x === 'Leo' || x === 'Mariana', qual: x === 'Leo' ? 'alta' : 'leve60', host: !h && !i}])]);
   eu.vendo = [h ? 'eu' : 'Leo']; ['eu', 'Leo', 'Mariana'].forEach(id => { exemplo(id); }); superficie = 'Tela inteira'; desde = Date.now() - 5055000; ping = 14; upload = 5 * q().mbps; recebidas.set('Leo', {info: '1080p 60fps', c: {close() {}}}).set('Mariana', {info: '1080p 60fps', c: {close() {}}});
-  $('link').textContent = 'corestreaming.github.io/#k7m2q9'; $('copiar').disabled = $('convidar').disabled = false;
+  $('link').textContent = 'corestreaming.github.io/#k7m2q9'; $('copiar').disabled = false;
   Object.entries({Leo: 'raposa', Julia: 'gato', Pedro: 'robo', Mariana: 'coruja'}).forEach(x => avatares.set(...x));
   pinta();
 }
