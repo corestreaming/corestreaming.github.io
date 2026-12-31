@@ -143,7 +143,7 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
     <div id="pe">
       <button id="parar" class="verm"></button>
       <div id="ctl">
-        <button id="bPausa"></button><button id="bGrade"></button><button id="bCheia"></button><button id="bStat"></button>
+        <button id="bPausa"></button><button id="bCam"></button><button id="bClipe"></button><button id="bGrade"></button><button id="bCheia"></button><button id="bStat"></button>
       </div>
       <div id="volG"><button id="bSom" class="ico"></button><input id="vol" type="range" min="0" max="1" step=".05" value=".3" aria-label="Volume da transmissão"><span id="volN">30%</span></div>
     </div>
@@ -181,6 +181,7 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
 #convite div{display:flex;gap:4px;background:var(--pn2);border-radius:8px;align-items:center;padding-left:10px}#link{flex:1;font-size:14px;overflow-wrap:anywhere;padding:8px 0;line-height:1.35}
 dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,92vw)}dialog::backdrop{background:#050912b3}dialog form{display:grid;gap:14px}dialog small{color:var(--soft);font-size:14px}
 #dlgDoar{text-align:center}#dlgDoar .quem{font-weight:600;font-size:17px}#dlgDoar .s{color:var(--soft);font-size:14px}#qr{background:#fff;border-radius:10px;padding:12px;display:flex;justify-content:center}#qr img{display:block;width:216px;height:216px;image-rendering:pixelated}
+.cel .pip{position:absolute;right:12px;bottom:12px;width:24%;max-width:230px;aspect-ratio:4/3;object-fit:cover;background:#000;border:2px solid rgba(255,255,255,.85);border-radius:10px;z-index:4;pointer-events:none}#bCam.on{background:#e0407a;color:#fff;border-color:transparent}
 #nota{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#eef1f8;color:#161d2c;font-weight:600;border-radius:9px;padding:10px 16px;z-index:5}
 @media(min-width:1080px){#lado{border:0;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}#lado{gap:14px}#lado .op{min-height:40px}#encerrar,#banner{flex:none}#status{margin-top:auto;flex:none}}
 </style>
@@ -224,7 +225,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 // Se algumas redes não conectarem, coloque aqui o seu servidor TURN, por exemplo:
 // const REDE = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:...',username:'...',credential:'...'}]}};
 const REDE = {};
-const VERSAO = 2026122910;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
+const VERSAO = 2026123101;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
 const QUALIDADES = {                    // mbps: limite de upload por pessoa, já com o som
   leve:   {nome:'720p 30fps',  h:720,  fps:30, mbps:3.5},
   leve60: {nome:'720p 60fps',  h:720,  fps:60, mbps:4.5},
@@ -248,7 +249,7 @@ const I = {
   aba:'<path d="M3 19V6a1 1 0 0 1 1-1h6l2 4h8a1 1 0 0 1 1 1v9z"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   som:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', somx:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
   pausa:'<path d="M8 5v14M16 5v14"/>', play:'<path d="M7 5l12 7-12 7z"/>', esq:'<path d="M15 5l-7 7 7 7"/>', dir:'<path d="M9 5l7 7-7 7"/>', grade:'<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/>', menor:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
-  mais:'<path d="M12 5v14M5 12h14"/>', coracao:'<path d="M12 20C12 20 3.5 15 3.5 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.5 1.8C20.5 15 12 20 12 20z"/>', atualizar:'<path d="M20 11a8 8 0 1 0-.9 4.5"/><path d="M20 4v7h-7"/>', vivo:'<circle cx="12" cy="12" r="2"/><path d="M8 16a5.500 5.500 0 0 1 0-8M16 8a5.500 5.500 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>', cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ajuste:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  mais:'<path d="M12 5v14M5 12h14"/>', coracao:'<path d="M12 20C12 20 3.5 15 3.5 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.5 1.8C20.5 15 12 20 12 20z"/>', atualizar:'<path d="M20 11a8 8 0 1 0-.9 4.5"/><path d="M20 4v7h-7"/>', cam:'<rect x="2" y="7" width="13" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3z"/>', camx:'<path d="M2 9v6a2 2 0 0 0 2 2h9"/><path d="M8 7h5a2 2 0 0 1 2 2v2"/><path d="M15 13l6 3V8l-4 2"/><path d="M3 3l18 18"/>', clipe:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 17M8.1 15.9 20 7"/>', vivo:'<circle cx="12" cy="12" r="2"/><path d="M8 16a5.500 5.500 0 0 1 0-8M16 8a5.500 5.500 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>', cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ajuste:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   copiar:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>', link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
   enviar:'<path d="M20 4L4 11l7 3 3 7z"/>', cheia:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', sair:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   riso:'<circle cx="12" cy="12" r="9"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9.5v.01M15 9.5v.01"/>', sinal:'<path d="M5 19v-4M10 19v-8M15 19V8M20 19V5"/>',
@@ -344,6 +345,7 @@ bt('bSom', som ? 'som' : 'somx', minha ? (temSom ? 'Enviar som' : 'Tela sem som'
   $('bSom').disabled = !v || minha && !temSom;
   bt('bPausa', eu.pausada ? 'play' : 'pausa', eu.pausada ? 'Continuar' : 'Pausar'); $('bPausa').hidden = !eu.tela;
   $('vol').hidden = !v || minha; bt('bGrade', grade ? 'tela' : 'grade', grade ? 'Uma tela' : 'Grade'); $('bGrade').disabled = !grade && aoVivo().length < 2;
+  bt('bCam', eu.cam ? 'camx' : 'cam', eu.cam ? 'Tirar webcam' : 'Webcam'); $('bCam').hidden = !eu.tela; $('bCam').classList.toggle('on', eu.cam); bt('bClipe', 'clipe', 'Clipe (últimos 30 s)'); $('bClipe').disabled = !celulas.size;
   bt('bStat', 'sinal', 'Estatísticas'); $('bStat').setAttribute('aria-pressed', !$('stat').hidden); $('bStat').disabled = !v; if (!v) $('stat').hidden = true;
   bt('bCheia', 'cheia', grade ? 'Grade cheia' : 'Tela cheia'); $('bCheia').disabled = !v;
   avatar($('meuAv'), eu.nome || 'C', meuAvatar);
@@ -369,14 +371,14 @@ function telasNoPalco(s) {
       c = {el: cria('div', 'cel'), v: cria('video'), av: cria('div', 'av2'), nm: cria('span', 'nm'), ant: b('esq', 'Tela anterior', () => vizinha(-1)), prox: b('dir', 'Próxima tela', () => vizinha(1)),
         som: b('som', '', () => somDaCelula(id)), vg: cria('label', 'cvol'), vi: cria('input'), vn: cria('span'), cheia: b('cheia', '', () => telaCheia(c.el, c.v)), x: b('x', 'Tirar da grade', () => assiste(id))};
       c.v.autoplay = c.v.playsInline = true; c.v.onresize = topo; c.el.dataset.id = id;
-      const t = cria('div', 'top'), e = cria('div'), d = cria('div'); e.append(c.ant, c.nm, c.prox); Object.assign(c.vi, {type: 'range', min: 0, max: 1, step: .05, oninput: () => mudaVolume([id], +c.vi.value)}); c.vi.setAttribute('aria-label', 'Volume desta tela'); c.vg.append(c.vi, c.vn); d.append(c.som, c.vg, c.cheia, c.x); t.append(e, d); c.el.append(c.v, c.av, t);
+      const t = cria('div', 'top'), e = cria('div'), d = cria('div'); e.append(c.ant, c.nm, c.prox); Object.assign(c.vi, {type: 'range', min: 0, max: 1, step: .05, oninput: () => mudaVolume([id], +c.vi.value)}); c.vi.setAttribute('aria-label', 'Volume desta tela'); c.vg.append(c.vi, c.vn); d.append(c.som, c.vg, c.cheia, c.x); t.append(e, d); c.cam = cria('video'); c.cam.className = 'pip'; c.cam.autoplay = c.cam.playsInline = c.cam.muted = true; c.cam.hidden = true; c.el.append(c.v, c.cam, c.av, t);
       c.el.ondblclick = e => { if (!e.target.closest('button')) telaCheia(c.el, c.v); };
       let parou; c.el.onpointermove = c.el.onpointerdown = () => { c.el.classList.remove('parado'); clearTimeout(parou); parou = setTimeout(() => c.el.classList.add('parado'), 2500); };
       celulas.set(id, c);
     }
     if ($('grade').children[i] !== c.el) $('grade').insertBefore(c.el, $('grade').children[i] || null);
     const fonte = PREVIA ? exemplo(id) : meu ? stream : recebidas.get(id)?.s || null, novo = c.v.srcObject !== fonte;
-    if (novo) c.v.srcObject = fonte; c.v.muted = !ouco(id); c.v.volume = volume(id); c.vi.value = volume(id); c.vn.textContent = pct(ouco(id) ? volume(id) : 0); c.vg.hidden = meu;
+    if (novo) c.v.srcObject = fonte; const cf = meu ? (eu.cam ? camStream : null) : camStreams.get(id) || null; if (c.cam.srcObject !== cf) c.cam.srcObject = cf; c.cam.hidden = !cf; if (cf && c.cam.paused) c.cam.play().catch(() => {}); c.v.muted = !ouco(id); c.v.volume = volume(id); c.vi.value = volume(id); c.vn.textContent = pct(ouco(id) ? volume(id) : 0); c.vg.hidden = meu;
     if (fonte && (novo || c.v.paused)) c.v.play().catch(e => { if (e.name !== 'NotAllowedError' || c.v.muted) return; mudoTela = true; pinta(); nota('Toque em Som para ouvir'); });
     c.nm.textContent = (meu ? 'Sua tela' : 'Tela de ' + p.nome) + (!grade && n > 1 ? ` (${aoVivo().findIndex(x => x.id === id) + 1} de ${n})` : '');
     c.ant.hidden = c.prox.hidden = grade || n < 2; c.x.hidden = !grade || ids.length < 2; c.som.hidden = meu && !PREVIA && !stream?.getAudioTracks().length;
@@ -432,7 +434,7 @@ function pessoas() {
     f.foto.setAttribute('aria-label', p.tela ? 'Assistir à tela de ' + p.nome : p.nome + ' não está mostrando a tela');
   }
 }
-const estadoMeu = () => ({nome: eu.nome, tela: eu.tela, pausada: eu.pausada, vendo: eu.vendo, cheia: eu.cheia, quero: eu.quero, fps: eu.fps, qual: eu.qual});
+const estadoMeu = () => ({nome: eu.nome, tela: eu.tela, pausada: eu.pausada, vendo: eu.vendo, cheia: eu.cheia, quero: eu.quero, fps: eu.fps, qual: eu.qual, cam: eu.cam});
 function avisaEstado() {
   if (gente.has(eu.id)) gente.set(eu.id, {...gente.get(eu.id), ...eu});
   if (!PREVIA) { if (host()) difunde(); else if (anfitriao?.open) anfitriao.send({t: 'estado', ...estadoMeu()}); }
@@ -449,7 +451,7 @@ function atualizaGente(lista) {
 }
 function limpaSala() {
   clearTimeout(tentativa); clearInterval(relogio);
-  telas.forEach(c => c.close()); telas.clear(); compressor = ''; forca.clear(); ritmo = 60; capturas.length = 0; gente = new Map(); avatares.clear(); diags.clear(); vols.clear(); viaRelay = false;
+  telas.forEach(c => c.close()); telas.clear(); camEnvio.forEach(c => c.close()); camEnvio.clear(); camRec.forEach(c => c.close()); camRec.clear(); camStreams.clear(); camStream?.getTracks().forEach(t => t.stop()); camStream = null; eu.cam = false; paraClipe(); compressor = ''; forca.clear(); ritmo = 60; capturas.length = 0; gente = new Map(); avatares.clear(); diags.clear(); vols.clear(); viaRelay = false;
   const p = peer; peer = null; anfitriao = null; recebidas.forEach(x => x.c.close()); recebidas.clear(); ping = null; upload = 0; envio = captado = null; pesado = 0; limitado = limite1 = ''; setTimeout(() => p?.destroy(), 500);
 }
 function soltaAparelhos() {
@@ -467,6 +469,7 @@ const captura = s => navigator.mediaDevices.getDisplayMedia({
 // cada pessoa recebe na altura que pediu; na grade, sem pedido, até 720p; em tela cheia, a original
 function altura(id) { const p = gente.get(id), max = q().h; if (!p) return max; if (p.quero) return Math.min(max, p.quero); return p.vendo?.length < 2 || p.cheia === eu.id ? max : Math.min(720, max); }
 let bit = 5, ritmo = 60; const capturas = [];
+let camStream = null; const camEnvio = new Map(), camStreams = new Map(), camRec = new Map(); // webcam: envio e recepcao do quadradinho
 const quadros = id => gente.get(id)?.fps === 30 ? 30 : q().fps; // quem assiste pode pedir só 30 fps
 const taxa = () => bit;
 function veRitmo() {                      // jogo a 30 fps não precisa da taxa de 60: usa a maior captura dos últimos 20 segundos
@@ -532,10 +535,12 @@ function ligaTela(id) {
 function mandaTelas() {
   for (const [id, c] of telas) if (!stream || !gente.get(id)?.vendo?.includes(eu.id)) { telas.delete(id); c.close(); } else if (c.alvo && (c.alvo !== altura(id) || c.fps !== quadros(id))) { c.queda = c.ruim = 0; ajusta(c); }
   if (stream && peer) for (const p of gente.values()) if (p.id !== eu.id && p.vendo?.includes(eu.id) && !telas.has(p.id)) ligaTela(p.id);
+  sincronizaCam();
 }
 // um pequeno atraso dá tempo de o vídeo se recuperar de falhas da rede sem engasgar
 function poeAtraso() { const ms = +$('atraso').value; for (const x of recebidas.values()) for (const v of x.c.peerConnection?.getReceivers?.() || []) { try { if ('jitterBufferTarget' in v) v.jitterBufferTarget = ms || null; else if ('playoutDelayHint' in v) v.playoutDelayHint = ms ? ms / 1000 : null; } catch {} } }
 function chegouTela(c) {
+  if (c.metadata?.tipo === 'cam') return chegouCam(c);
   if (!vejo(c.peer)) return c.close();
   const x = {c, s: null, info: ''}, velha = recebidas.get(c.peer); if (velha) x.s = velha.s; recebidas.set(c.peer, x);
   c.on('stream', s => { if (recebidas.get(c.peer) !== x || x.s === s) return; x.s = s; poeAtraso(); pinta(); });
@@ -582,6 +587,7 @@ async function mostraTela(s) {
 }
 function paraTela() {
   stream?.getTracks().forEach(t => t.stop()); stream = null; eu.tela = eu.pausada = false;
+  eu.cam = false; camStream?.getTracks().forEach(t => t.stop()); camStream = null; sincronizaCam();
   mandaTelas(); avisaEstado(); if (escolhe()) avisaEstado();
 }
 const diags = new Map();                 // o que cada amigo mede na própria transmissão: {cap, lim}
@@ -762,12 +768,13 @@ function anuncia(forca) {                 // a sala só fica na lista se for pú
   const f = fichaSala(), k = JSON.stringify({...f, em: 0}); if (!forca && k === anuncio.ult) return; anuncio.ult = k;
   anuncio.cs.forEach(c => c.connected && c.publish(CANAL + sala, JSON.stringify(f), {retain: true, qos: 1}));
 }
-setInterval(() => anuncia(true), 30000);
-function recebeSala(topico, dado) {       // tudo o que chega é de outra pessoa: confere cada campo e mostra só como texto
+setInterval(() => anuncia(true), 20000);
+function recebeSala(topico, dado, retido) {       // tudo o que chega é de outra pessoa: confere cada campo e mostra só como texto
   const s = topico.slice(CANAL.length); if (!/^[a-z0-9]{6}$/.test(s)) return; const txt = String(dado);
   if (!txt) { salas.delete(s); return pintaSalas(); }
   if (txt.length > 600 || salas.size > 300 && !salas.has(s)) return;
   try { const x = JSON.parse(txt); if (x.s !== s) return; const num = (v, a) => Number.isFinite(v) ? Math.min(a, Math.max(0, Math.round(v))) : 0, era = salas.get(s), em = +x.em || 0;
+    if (retido && !era && Date.now() - em > 60000) return; // retido e velho = sala morta (anfitriao caiu sem avisar)
     if (era && em <= era.em) return; const n = limpaNome(x.n);
     salas.set(s, {n, d: String(x.d || '').trim().slice(0, 60) || 'Live de ' + n, p: num(x.p, 20), m: num(x.m, 20) || 5, c: !!x.c, av: Object.hasOwn(AV, x.av) ? x.av : '', em, visto: Date.now(), novo: !!era || Math.abs(Date.now() - em) < 100000}); pintaSalas();
   } catch {}
@@ -775,12 +782,12 @@ function recebeSala(topico, dado) {       // tudo o que chega é de outra pessoa
 function abreLista() {
   if (PREVIA) { [['aaaaa2', 'Leo', 'Exemplo: RPG com a galera', 2, 5, false, 'raposa'], ['aaaaa3', 'Mariana', 'Exemplo: construindo uma cidade', 1, 5, false, 'coruja'], ['aaaaa4', 'Pedro', 'Exemplo: treino do time', 3, 5, true, 'robo']].forEach(([s, n, d, p, m, c, av]) => salas.set(s, {n, d, p, m, c, av, em: 1, visto: Infinity, novo: true})); return pintaSalas(); }
   if (leitura) return; const l = leitura = {cs: [], desde: Date.now(), ok: false, falha: false}; salas.clear(); pintaSalas();
-  mqttPronto().then(() => { if (leitura !== l) return; l.cs = LISTAS.map(u => { const c = mqtt.connect(u, opcoesMqtt()); c.on('connect', () => { c.subscribe(CANAL + '+', {qos: 1}, () => setTimeout(() => { l.ok = true; pintaSalas(); }, 1200)); }); c.on('message', (t, d) => leitura === l && recebeSala(t, d)); c.on('error', () => {}); return c; }); }).catch(() => { l.falha = true; pintaSalas(); });
+  mqttPronto().then(() => { if (leitura !== l) return; l.cs = LISTAS.map(u => { const c = mqtt.connect(u, opcoesMqtt()); c.on('connect', () => { c.subscribe(CANAL + '+', {qos: 1}, () => setTimeout(() => { l.ok = true; pintaSalas(); }, 1200)); }); c.on('message', (t, d, pk) => leitura === l && recebeSala(t, d, pk?.retain)); c.on('error', () => {}); return c; }); }).catch(() => { l.falha = true; pintaSalas(); });
 }
 function fechaLista() { leitura?.cs.forEach(c => c.end(true)); leitura = null; }
 const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function pintaSalas() {
-  if (!verVivo) return; const agora = Date.now(); salas.forEach((x, k) => { if (agora - x.visto > 100000) salas.delete(k); }); // quem some sem avisar sai da lista
+  if (!verVivo) return; const agora = Date.now(); salas.forEach((x, k) => { if (agora - x.visto > 55000) salas.delete(k); }); // quem some sem avisar sai da lista
   const todas = [...salas].filter(([, x]) => x.novo), ps = simples($('busca').value).split(/\s+/).filter(Boolean), l = todas.filter(([, x]) => { const t = simples(x.d + ' ' + x.n); return ps.every(p => t.includes(p)); }).sort((a, b) => b[1].p - a[1].p || (a[0] < b[0] ? -1 : 1));
   const espera = !PREVIA && !leitura?.ok, demora = leitura && agora - leitura.desde > 15000;
   $('vMsg').textContent = l.length ? `${l.length} ${l.length === 1 ? 'sala ao vivo' : 'salas ao vivo'}` : leitura?.falha || espera && demora ? 'Não foi possível carregar a lista. Verifique sua internet e abra esta página de novo.' : espera ? 'Procurando salas…' : ps.length && todas.length ? 'Nenhuma sala encontrada com essa busca.' : 'Nenhuma sala pública ao vivo agora. Para aparecer aqui, transmita com a sala em Pública.';
@@ -832,6 +839,45 @@ setInterval(() => bate('1'), 20000); setInterval(pintaOnline, 5000);
 addEventListener('pagehide', () => bate(''));
 entraOnline();
 $('vAtualizar').onclick = () => { const b = $('vAtualizar'); b.classList.add('girando'); setTimeout(() => b.classList.remove('girando'), 800); if (PREVIA) { pintaSalas(); return; } $('busca').value = ''; fechaLista(); salas.clear(); abreLista(); };
+
+// ---------- Webcam (quadradinho sobre a tela) ----------
+function limitaCam(c) { for (const sn of c.peerConnection?.getSenders?.() || []) { if (sn.track?.kind !== 'video') continue; const pr = sn.getParameters(); if (!pr.encodings?.length) continue; pr.encodings[0].maxBitrate = 350000; pr.encodings[0].maxFramerate = 30; try { sn.setParameters(pr); } catch {} } }
+function ligaCam1(id) { if (!camStream || !peer) return; const old = camEnvio.get(id), c = peer.call(id, camStream, {metadata: {tipo: 'cam'}}); if (!c) return; camEnvio.set(id, c); const pc = c.peerConnection; pc?.addEventListener('connectionstatechange', () => { if (camEnvio.get(id) === c && pc.connectionState === 'connected') limitaCam(c); }); old?.close(); }
+function sincronizaCam() { for (const [id, c] of camEnvio) if (!eu.cam || !camStream || !telas.has(id)) { camEnvio.delete(id); c.close(); } if (eu.cam && camStream && peer) for (const id of telas.keys()) if (!camEnvio.has(id)) ligaCam1(id); }
+function chegouCam(c) { if (!vejo(c.peer)) return c.close(); camRec.get(c.peer)?.close(); camRec.set(c.peer, c); c.answer(); c.on('stream', s => { if (camRec.get(c.peer) !== c) return; camStreams.set(c.peer, s); pinta(); }); c.on('close', () => { if (camRec.get(c.peer) === c) { camRec.delete(c.peer); camStreams.delete(c.peer); pinta(); } }); }
+$('bCam').onclick = async () => {
+  if (!eu.tela) return;
+  if (eu.cam) { eu.cam = false; camStream?.getTracks().forEach(t => t.stop()); camStream = null; sincronizaCam(); avisaEstado(); return; }
+  try { camStream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 30}}, audio: false}); }
+  catch { return nota('Não consegui abrir a webcam. Veja a permissão da câmera no navegador.'); }
+  if (!eu.tela) { camStream.getTracks().forEach(t => t.stop()); camStream = null; return; }
+  eu.cam = true; sincronizaCam(); avisaEstado();
+};
+
+// ---------- Clipe (salva os últimos segundos) ----------
+const CLIPE_S = 30; let clip = null;
+function paraClipe() { try { if (clip && clip.rec.state !== 'inactive') clip.rec.stop(); } catch {} clip = null; }
+function fonteClipe() { const id = grade ? ([...comSom][0] || eu.vendo[0]) : eu.vendo[0]; return [id, celulas.get(id)?.v?.srcObject || null]; }
+function cuidaClipe() {
+  if (PREVIA || !naSala() || typeof MediaRecorder === 'undefined') return paraClipe();
+  const [, str] = fonteClipe();
+  if (!str || !str.getVideoTracks?.().length) return paraClipe();
+  if (clip && clip.str === str && clip.rec.state === 'recording') return;
+  paraClipe();
+  let tipo = ''; for (const t of ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) if (MediaRecorder.isTypeSupported(t)) { tipo = t; break; }
+  try { const rec = new MediaRecorder(str, tipo ? {mimeType: tipo, videoBitsPerSecond: 8e6} : {}), c = {rec, str, head: null, chunks: []};
+    rec.ondataavailable = e => { if (!e.data || !e.data.size) return; if (!c.head) c.head = e.data; else { c.chunks.push(e.data); if (c.chunks.length > CLIPE_S) c.chunks.shift(); } };
+    rec.onerror = () => { if (clip === c) clip = null; }; rec.start(1000); clip = c;
+  } catch { clip = null; }
+}
+setInterval(cuidaClipe, 1500);
+function salvaClipe() {
+  if (!clip || !clip.head || !clip.chunks.length) return nota('Espere alguns segundos de transmissão e tente de novo.');
+  const b = new Blob([clip.head, ...clip.chunks], {type: 'video/webm'}), url = URL.createObjectURL(b), a = cria('a');
+  a.href = url; a.download = 'clipe-corestreaming-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.webm'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000);
+  nota('Clipe salvo (últimos ~' + Math.min(CLIPE_S, clip.chunks.length) + ' s).');
+}
+$('bClipe').onclick = salvaClipe;
 
 // ---------- Doação (mesma chave Pix do CoreBar) ----------
 const PIX = '00020126580014br.gov.bcb.pix013682452509-b068-4dfa-b7b2-932428c9975d5204000053039865802BR5921LEANDRO BOLETTI ALVES6006BRASIL62070503***6304CDB4';
