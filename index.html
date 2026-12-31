@@ -225,7 +225,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 // Se algumas redes não conectarem, coloque aqui o seu servidor TURN, por exemplo:
 // const REDE = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:...',username:'...',credential:'...'}]}};
 const REDE = {};
-const VERSAO = 2026123102;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
+const VERSAO = 2026123104;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
 const QUALIDADES = {                    // mbps: limite de upload por pessoa, já com o som
   leve:   {nome:'720p 30fps',  h:720,  fps:30, mbps:3.5},
   leve60: {nome:'720p 60fps',  h:720,  fps:60, mbps:4.5},
@@ -854,28 +854,59 @@ $('bCam').onclick = async () => {
   eu.cam = true; sincronizaCam(); avisaEstado();
 };
 
-// ---------- Clipe (salva os últimos segundos) ----------
-const CLIPE_S = 30; let clip = null;
-function paraClipe() { try { if (clip && clip.rec.state !== 'inactive') clip.rec.stop(); } catch {} clip = null; }
+// ---------- Clipe (guarda os últimos segundos num trecho contínuo e válido) ----------
+const CLIPE_S = 25, CLIPE_ROT = CLIPE_S * 2; let clipFonte = null, clipGravs = [];
+function tipoClipe() { for (const t of ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) if (MediaRecorder.isTypeSupported(t)) return t; return ''; }
+function paraClipe() { for (const g of clipGravs) { g.vivo = false; clearTimeout(g.t); try { if (g.rec && g.rec.state !== 'inactive') g.rec.stop(); } catch {} } clipGravs = []; clipFonte = null; }
 function fonteClipe() { const id = grade ? ([...comSom][0] || eu.vendo[0]) : eu.vendo[0]; return [id, celulas.get(id)?.v?.srcObject || null]; }
+function gravador(str, tipo, atraso) {           // reinicia a cada CLIPE_ROT para o trecho não crescer sem fim
+  const g = {rec: null, chunks: [], vivo: true, t: 0, t0: 0};
+  const comeca = () => {
+    if (!g.vivo) return; g.chunks = []; g.t0 = Date.now();
+    let rec; try { rec = new MediaRecorder(str, tipo ? {mimeType: tipo, videoBitsPerSecond: 6e6} : {}); } catch { g.vivo = false; return; }
+    g.rec = rec; rec.ondataavailable = e => { if (e.data && e.data.size) g.chunks.push(e.data); };
+    rec.onstop = () => { if (g.vivo) setTimeout(comeca, 0); }; rec.onerror = () => { g.vivo = false; };
+    try { rec.start(1000); } catch { g.vivo = false; return; }
+    g.t = setTimeout(() => { try { if (g.vivo && g.rec.state === 'recording') g.rec.stop(); } catch {} }, CLIPE_ROT * 1000);
+  };
+  g.t = setTimeout(comeca, atraso); return g;
+}
 function cuidaClipe() {
   if (PREVIA || !naSala() || typeof MediaRecorder === 'undefined') return paraClipe();
   const [, str] = fonteClipe();
   if (!str || !str.getVideoTracks?.().length) return paraClipe();
-  if (clip && clip.str === str && clip.rec.state === 'recording') return;
-  paraClipe();
-  let tipo = ''; for (const t of ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) if (MediaRecorder.isTypeSupported(t)) { tipo = t; break; }
-  try { const rec = new MediaRecorder(str, tipo ? {mimeType: tipo, videoBitsPerSecond: 8e6} : {}), c = {rec, str, head: null, chunks: []};
-    rec.ondataavailable = e => { if (!e.data || !e.data.size) return; if (!c.head) c.head = e.data; else { c.chunks.push(e.data); if (c.chunks.length > CLIPE_S) c.chunks.shift(); } };
-    rec.onerror = () => { if (clip === c) clip = null; }; rec.start(1000); clip = c;
-  } catch { clip = null; }
+  if (clipFonte === str && clipGravs.length) return;
+  paraClipe(); clipFonte = str; const tipo = tipoClipe();
+  clipGravs = [gravador(str, tipo, 0), gravador(str, tipo, CLIPE_S * 1000)]; // dois gravadores defasados: sempre há um com ~25 a 50 s contínuos até agora
 }
 setInterval(cuidaClipe, 1500);
-function salvaClipe() {
-  if (!clip || !clip.head || !clip.chunks.length) return nota('Espere alguns segundos de transmissão e tente de novo.');
-  const b = new Blob([clip.head, ...clip.chunks], {type: 'video/webm'}), url = URL.createObjectURL(b), a = cria('a');
-  a.href = url; a.download = 'clipe-corestreaming-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.webm'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000);
-  nota('Clipe salvo (últimos ~' + Math.min(CLIPE_S, clip.chunks.length) + ' s).');
+// o gravador do navegador não grava a duração no WebM (abre sem barra de tempo); isto insere a duração no cabeçalho
+const lerVint = (a, p) => { let f = a[p], len = 1, mask = 0x80; while (len <= 8 && !(f & mask)) { mask >>= 1; len++; } let v = f & (mask - 1); for (let i = 1; i < len; i++) v = v * 256 + a[p + i]; return {len, v}; };
+const lerId = (a, p) => { let f = a[p], len = 1, mask = 0x80; while (len <= 4 && !(f & mask)) { mask >>= 1; len++; } return {len, id: [...a.slice(p, p + len)].map(x => x.toString(16).padStart(2, '0')).join('')}; };
+const vintCurto = n => { let len = 1; while (n >= 2 ** (7 * len) - 1 && len < 8) len++; const o = new Uint8Array(len); let v = n; for (let i = len - 1; i >= 0; i--) { o[i] = v & 0xff; v = Math.floor(v / 256); } o[0] |= 0x80 >> (len - 1); return o; };
+async function corrigeWebM(blob, durMs) {
+  try {
+    const a = new Uint8Array(await blob.arrayBuffer()); let p = 0;
+    { const e = lerId(a, p), sz = lerVint(a, p + e.len); p += e.len + sz.len + sz.v; }          // pula o cabeçalho EBML
+    const seg = lerId(a, p); if (seg.id !== '18538067') return blob; const ss = lerVint(a, p + seg.len); let cur = p + seg.len + ss.len;
+    let info = null;
+    while (cur < a.length) { const e = lerId(a, cur), sz = lerVint(a, cur + e.len); if (e.id === '1549a966') { info = {pos: cur, hdr: e.len, sz}; break; } cur += e.len + sz.len + sz.v; }
+    if (!info) return blob;
+    const dIni = info.pos + info.hdr + info.sz.len, dFim = dIni + info.sz.v; const fb = new Uint8Array(8); new DataView(fb.buffer).setFloat64(0, durMs, false);
+    let q = dIni, achou = null;
+    while (q < dFim) { const e = lerId(a, q), sz = lerVint(a, q + e.len); if (e.id === '4489') { achou = {pos: q, hdr: e.len, sz}; break; } q += e.len + sz.len + sz.v; }
+    if (achou && achou.sz.v === 8) { const o = a.slice(); o.set(fb, achou.pos + achou.hdr + achou.sz.len); return new Blob([o], {type: 'video/webm'}); }
+    const dur = new Uint8Array(11); dur[0] = 0x44; dur[1] = 0x89; dur[2] = 0x88; dur.set(fb, 3);
+    return new Blob([a.slice(0, info.pos + info.hdr), vintCurto(info.sz.v + dur.length), dur, a.slice(dIni)], {type: 'video/webm'});
+  } catch { return blob; }
+}
+async function salvaClipe() {
+  const g = clipGravs.filter(x => x.chunks.length).sort((a, b) => b.chunks.length - a.chunks.length)[0];
+  if (!g) return nota('Espere alguns segundos de transmissão e tente de novo.');
+  const dur = Math.max(1000, Date.now() - g.t0), b = await corrigeWebM(new Blob(g.chunks, {type: 'video/webm'}), dur);
+  const url = URL.createObjectURL(b), a = cria('a');
+  a.href = url; a.download = 'clipe-corestreaming-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.webm'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000);
+  nota('Clipe salvo (últimos ' + Math.round(dur / 1000) + ' s).');
 }
 $('bClipe').onclick = salvaClipe;
 
