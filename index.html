@@ -181,7 +181,7 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
 #convite div{display:flex;gap:4px;background:var(--pn2);border-radius:8px;align-items:center;padding-left:10px}#link{flex:1;font-size:14px;overflow-wrap:anywhere;padding:8px 0;line-height:1.35}
 dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,92vw)}dialog::backdrop{background:#050912b3}dialog form{display:grid;gap:14px}dialog small{color:var(--soft);font-size:14px}
 #dlgDoar{text-align:center}#dlgDoar .quem{font-weight:600;font-size:17px}#dlgDoar .s{color:var(--soft);font-size:14px}#qr{background:#fff;border-radius:10px;padding:12px;display:flex;justify-content:center}#qr img{display:block;width:216px;height:216px;image-rendering:pixelated}
-.cel .pip{position:absolute;right:12px;bottom:12px;width:24%;max-width:230px;aspect-ratio:4/3;object-fit:cover;background:#000;border:2px solid rgba(255,255,255,.85);border-radius:10px;z-index:4;pointer-events:none}#bCam.on{background:#e0407a;color:#fff;border-color:transparent}
+.cel video.pip{position:absolute;inset:auto 12px 12px auto;width:24%;min-width:96px;max-width:230px;height:auto;aspect-ratio:4/3;object-fit:cover;background:#000;border:2px solid rgba(255,255,255,.85);border-radius:10px;z-index:4;pointer-events:none}#bCam.on{background:#e0407a;color:#fff;border-color:transparent}
 #nota{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#eef1f8;color:#161d2c;font-weight:600;border-radius:9px;padding:10px 16px;z-index:5}
 @media(min-width:1080px){#lado{border:0;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}#lado{gap:14px}#lado .op{min-height:40px}#encerrar,#banner{flex:none}#status{margin-top:auto;flex:none}}
 </style>
@@ -225,7 +225,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 // Se algumas redes não conectarem, coloque aqui o seu servidor TURN, por exemplo:
 // const REDE = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:...',username:'...',credential:'...'}]}};
 const REDE = {};
-const VERSAO = 2026123101;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
+const VERSAO = 2026123102;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
 const QUALIDADES = {                    // mbps: limite de upload por pessoa, já com o som
   leve:   {nome:'720p 30fps',  h:720,  fps:30, mbps:3.5},
   leve60: {nome:'720p 60fps',  h:720,  fps:60, mbps:4.5},
