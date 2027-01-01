@@ -181,7 +181,8 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
 #convite div{display:flex;gap:4px;background:var(--pn2);border-radius:8px;align-items:center;padding-left:10px}#link{flex:1;font-size:14px;overflow-wrap:anywhere;padding:8px 0;line-height:1.35}
 dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,92vw)}dialog::backdrop{background:#050912b3}dialog form{display:grid;gap:14px}dialog small{color:var(--soft);font-size:14px}
 #dlgDoar{text-align:center}#dlgDoar .quem{font-weight:600;font-size:17px}#dlgDoar .s{color:var(--soft);font-size:14px}#qr{background:#fff;border-radius:10px;padding:12px;display:flex;justify-content:center}#qr img{display:block;width:216px;height:216px;image-rendering:pixelated}
-.cel video.pip{position:absolute;inset:auto 12px 12px auto;width:24%;min-width:96px;max-width:230px;height:auto;aspect-ratio:4/3;object-fit:cover;background:#000;border:2px solid rgba(255,255,255,.85);border-radius:10px;z-index:4;pointer-events:none}#bCam.on{background:#e0407a;color:#fff;border-color:transparent}
+.cel video.pip{position:absolute;inset:auto 12px 12px auto;width:24%;min-width:96px;max-width:230px;height:auto;aspect-ratio:4/3;object-fit:cover;background:#000;border:2px solid rgba(255,255,255,.85);border-radius:10px;z-index:4;pointer-events:none}/**/.ck{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}.ck input{width:auto;accent-color:#6b48ea}
+#bCam.on{background:#e0407a;color:#fff;border-color:transparent}
 #nota{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#eef1f8;color:#161d2c;font-weight:600;border-radius:9px;padding:10px 16px;z-index:5}
 @media(min-width:1080px){#lado{border:0;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}#lado{gap:14px}#lado .op{min-height:40px}#encerrar,#banner{flex:none}#status{margin-top:auto;flex:none}}
 </style>
@@ -203,6 +204,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
   <div id="soHost" style="display:grid;gap:14px"><label>Sala<select class="vis"><option value="0">Privada: só com o link</option><option value="1">Pública: aparece em Salas ao vivo</option></select></label><label class="lDesc" hidden>Descrição da live<input class="desc" maxlength="60" autocomplete="off" placeholder="Ex.: RPG com a galera"></label><small class="lDesc" hidden>Qualquer pessoa pode entrar e assistir. Quem entra pode descobrir o seu IP, e cada pessoa usa o seu upload.</small><label>Senha da sala (opcional)<input id="senha" autocomplete="off" maxlength="60"></label>
   <label>Máximo de amigos<input id="limite" type="number" min="1" max="20" value="5"></label><small id="conta"></small></div>
   <div id="soTela"><h3>Quando você transmite</h3><div class="par"><label>Qualidade<select class="qq" id="qualidade"><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option></select></label><label>Quadros<select class="qf"><option value="30">30 fps</option><option value="60">60 fps</option></select></label><label>Motor do vídeo<select class="mm" id="motor"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><label>Bitrate (kbps)<input class="bb" type="number" inputmode="numeric" min="5000" max="50000" step="500" value="5000"></label><label style="grid-column:1/-1">Se faltar internet<select id="foco"><option value="equilibrio">Manter resolução</option><option value="nitidez">Mais nitidez (textos)</option><option value="fluidez">Baixar resolução</option></select></label></div></div>
+  <label class="ck"><input type="checkbox" id="clipOn" checked> Gravar clipe dos últimos segundos (usa um pouco de CPU)</label>
   <button class="roxo">Pronto</button></form></dialog>
 <dialog id="dlgTela"><form method="dialog"><h2>Mostrar minha tela</h2><div class="par"><label>Qualidade<select class="qq" id="qualidade3"><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option></select></label><label>Quadros<select class="qf"><option value="30">30 fps</option><option value="60">60 fps</option></select></label><label>Motor do vídeo<select class="mm"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><label>Bitrate (kbps)<input class="bb" type="number" inputmode="numeric" min="5000" max="50000" step="500" value="5000"></label></div><small>A placa de vídeo costuma ser melhor para jogos. Se a imagem ficar ruim, experimente o Automático.</small><small id="custo"></small><button class="roxo" id="escolheTela" type="button">Escolher a tela</button><button value="">Cancelar</button></form></dialog>
 <dialog id="dlgAv"><form method="dialog"><h2>Seu avatar</h2><div id="avs"></div>
@@ -225,7 +227,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 // Se algumas redes não conectarem, coloque aqui o seu servidor TURN, por exemplo:
 // const REDE = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:...',username:'...',credential:'...'}]}};
 const REDE = {};
-const VERSAO = 2026123104;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
+const VERSAO = 2027010101;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
 const QUALIDADES = {                    // mbps: limite de upload por pessoa, já com o som
   leve:   {nome:'720p 30fps',  h:720,  fps:30, mbps:3.5},
   leve60: {nome:'720p 60fps',  h:720,  fps:60, mbps:4.5},
@@ -345,7 +347,7 @@ bt('bSom', som ? 'som' : 'somx', minha ? (temSom ? 'Enviar som' : 'Tela sem som'
   $('bSom').disabled = !v || minha && !temSom;
   bt('bPausa', eu.pausada ? 'play' : 'pausa', eu.pausada ? 'Continuar' : 'Pausar'); $('bPausa').hidden = !eu.tela;
   $('vol').hidden = !v || minha; bt('bGrade', grade ? 'tela' : 'grade', grade ? 'Uma tela' : 'Grade'); $('bGrade').disabled = !grade && aoVivo().length < 2;
-  bt('bCam', eu.cam ? 'camx' : 'cam', eu.cam ? 'Tirar webcam' : 'Webcam'); $('bCam').hidden = !eu.tela; $('bCam').classList.toggle('on', eu.cam); bt('bClipe', 'clipe', 'Clipe (últimos 30 s)'); $('bClipe').disabled = !celulas.size;
+  bt('bCam', eu.cam ? 'camx' : 'cam', eu.cam ? 'Tirar webcam' : 'Webcam'); $('bCam').hidden = !eu.tela; $('bCam').classList.toggle('on', eu.cam); bt('bClipe', 'clipe', 'Clipe (últimos 30 s)'); $('bClipe').disabled = !celulas.size || !clipAtivo;
   bt('bStat', 'sinal', 'Estatísticas'); $('bStat').setAttribute('aria-pressed', !$('stat').hidden); $('bStat').disabled = !v; if (!v) $('stat').hidden = true;
   bt('bCheia', 'cheia', grade ? 'Grade cheia' : 'Tela cheia'); $('bCheia').disabled = !v;
   avatar($('meuAv'), eu.nome || 'C', meuAvatar);
@@ -855,29 +857,26 @@ $('bCam').onclick = async () => {
 };
 
 // ---------- Clipe (guarda os últimos segundos num trecho contínuo e válido) ----------
-const CLIPE_S = 25, CLIPE_ROT = CLIPE_S * 2; let clipFonte = null, clipGravs = [];
-function tipoClipe() { for (const t of ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) if (MediaRecorder.isTypeSupported(t)) return t; return ''; }
-function paraClipe() { for (const g of clipGravs) { g.vivo = false; clearTimeout(g.t); try { if (g.rec && g.rec.state !== 'inactive') g.rec.stop(); } catch {} } clipGravs = []; clipFonte = null; }
+const CLIPE_ROT = 35, CLIPE_MIN = 12; let clipAtivo = true, clipFonte = null, clipG = null, clipPrev = null;
+function tipoClipe() { for (const t of ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm']) if (MediaRecorder.isTypeSupported(t)) return t; return ''; } // VP8 pesa menos na CPU que VP9
+function paraClipe() { if (clipG) { clipG.vivo = false; clearTimeout(clipG.t); try { if (clipG.rec && clipG.rec.state !== 'inactive') clipG.rec.stop(); } catch {} } clipG = null; clipPrev = null; clipFonte = null; }
 function fonteClipe() { const id = grade ? ([...comSom][0] || eu.vendo[0]) : eu.vendo[0]; return [id, celulas.get(id)?.v?.srcObject || null]; }
-function gravador(str, tipo, atraso) {           // reinicia a cada CLIPE_ROT para o trecho não crescer sem fim
-  const g = {rec: null, chunks: [], vivo: true, t: 0, t0: 0};
+function cuidaClipe() {                           // UM gravador só (metade da CPU de antes) + a volta anterior guardada, pro clipe nunca sair curto
+  if (PREVIA || !clipAtivo || !naSala() || typeof MediaRecorder === 'undefined') return paraClipe();
+  const [, str] = fonteClipe();
+  if (!str || !str.getVideoTracks?.().length) return paraClipe();
+  if (clipFonte === str && clipG) return;
+  paraClipe(); clipFonte = str; const tipo = tipoClipe(); const g = {rec: null, chunks: [], vivo: true, t: 0, t0: 0};
   const comeca = () => {
     if (!g.vivo) return; g.chunks = []; g.t0 = Date.now();
-    let rec; try { rec = new MediaRecorder(str, tipo ? {mimeType: tipo, videoBitsPerSecond: 6e6} : {}); } catch { g.vivo = false; return; }
+    let rec; try { rec = new MediaRecorder(str, tipo ? {mimeType: tipo, videoBitsPerSecond: 35e5} : {}); } catch { g.vivo = false; return; }
     g.rec = rec; rec.ondataavailable = e => { if (e.data && e.data.size) g.chunks.push(e.data); };
-    rec.onstop = () => { if (g.vivo) setTimeout(comeca, 0); }; rec.onerror = () => { g.vivo = false; };
+    rec.onstop = () => { if (g.vivo) { if (g.chunks.length) clipPrev = {blob: new Blob(g.chunks, {type: 'video/webm'}), dur: Date.now() - g.t0}; setTimeout(comeca, 0); } };
+    rec.onerror = () => { g.vivo = false; };
     try { rec.start(1000); } catch { g.vivo = false; return; }
     g.t = setTimeout(() => { try { if (g.vivo && g.rec.state === 'recording') g.rec.stop(); } catch {} }, CLIPE_ROT * 1000);
   };
-  g.t = setTimeout(comeca, atraso); return g;
-}
-function cuidaClipe() {
-  if (PREVIA || !naSala() || typeof MediaRecorder === 'undefined') return paraClipe();
-  const [, str] = fonteClipe();
-  if (!str || !str.getVideoTracks?.().length) return paraClipe();
-  if (clipFonte === str && clipGravs.length) return;
-  paraClipe(); clipFonte = str; const tipo = tipoClipe();
-  clipGravs = [gravador(str, tipo, 0), gravador(str, tipo, CLIPE_S * 1000)]; // dois gravadores defasados: sempre há um com ~25 a 50 s contínuos até agora
+  clipG = g; comeca();
 }
 setInterval(cuidaClipe, 1500);
 // o gravador do navegador não grava a duração no WebM (abre sem barra de tempo); isto insere a duração no cabeçalho
@@ -901,13 +900,19 @@ async function corrigeWebM(blob, durMs) {
   } catch { return blob; }
 }
 async function salvaClipe() {
-  const g = clipGravs.filter(x => x.chunks.length).sort((a, b) => b.chunks.length - a.chunks.length)[0];
-  if (!g) return nota('Espere alguns segundos de transmissão e tente de novo.');
-  const dur = Math.max(1000, Date.now() - g.t0), b = await corrigeWebM(new Blob(g.chunks, {type: 'video/webm'}), dur);
+  if (!clipAtivo) return nota('Ative "Gravar clipe" em Ajustes para usar os clipes.');
+  let fonte = null, dur = 0;
+  if (clipG && clipG.chunks.length >= CLIPE_MIN) { fonte = new Blob(clipG.chunks, {type: 'video/webm'}); dur = Date.now() - clipG.t0; }
+  else if (clipPrev) { fonte = clipPrev.blob; dur = clipPrev.dur; }
+  else if (clipG && clipG.chunks.length) { fonte = new Blob(clipG.chunks, {type: 'video/webm'}); dur = Date.now() - clipG.t0; }
+  if (!fonte) return nota('Espere alguns segundos de transmissão e tente de novo.');
+  dur = Math.max(1000, dur); const b = await corrigeWebM(fonte, dur);
   const url = URL.createObjectURL(b), a = cria('a');
   a.href = url; a.download = 'clipe-corestreaming-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.webm'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000);
   nota('Clipe salvo (últimos ' + Math.round(dur / 1000) + ' s).');
 }
+clipAtivo = guarda('clip') !== '0'; $('clipOn').checked = clipAtivo;
+$('clipOn').onchange = () => { clipAtivo = $('clipOn').checked; guarda('clip', clipAtivo ? '1' : '0'); cuidaClipe(); pinta(); };
 $('bClipe').onclick = salvaClipe;
 
 // ---------- Doação (mesma chave Pix do CoreBar) ----------
