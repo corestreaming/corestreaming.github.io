@@ -225,7 +225,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 // Se algumas redes não conectarem, coloque aqui o seu servidor TURN, por exemplo:
 // const REDE = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:...',username:'...',credential:'...'}]}};
 const REDE = {};
-const VERSAO = 2027010102;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
+const VERSAO = 2027010103;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
 const QUALIDADES = {                    // mbps: limite de upload por pessoa, já com o som
   leve:   {nome:'720p 30fps',  h:720,  fps:30, mbps:3.5},
   leve60: {nome:'720p 60fps',  h:720,  fps:60, mbps:4.5},
@@ -492,7 +492,7 @@ async function ajusta(c) {
     if (!s.track) continue;
     const p = s.getParameters(); if (!p.encodings?.length) continue;
     const e = p.encodings[0];
-    if (s.track.kind === 'video') { p.degradationPreference = foco() === 'fluidez' || c.queda ? 'maintain-framerate' : 'maintain-resolution'; e.priority = e.networkPriority = 'high'; e.maxBitrate = (mb - .13) * 1e6; e.maxFramerate = fps; e.scaleResolutionDownBy = Math.max(1, (s.track.getSettings().height || 0) / alt); }
+    if (s.track.kind === 'video') { p.degradationPreference = foco() === 'fluidez' || c.queda || fps >= 50 ? 'maintain-framerate' : 'maintain-resolution'; e.priority = e.networkPriority = 'high'; e.maxBitrate = (mb - .13) * 1e6; e.maxFramerate = fps; e.scaleResolutionDownBy = Math.max(1, (s.track.getSettings().height || 0) / alt); }
     else e.maxBitrate = 128000;
     try { await s.setParameters(p); } catch (x) { console.warn(x); }
   }
@@ -881,7 +881,7 @@ const conta = () => $('conta').textContent = `Com ${limite()} ${limite() > 1 ? '
 const bits = [...document.querySelectorAll('.bb')], bitOk = v => Math.min(50, Math.max(5, Math.round(+v / 100) / 10 || 5)); // kbps digitados -> Mbps, de 5 a 50
 bits.forEach(e => e.onchange = async () => { bit = bitOk(e.value); guarda('bitrate', bit * 1000); igualaQ(); conta(); telas.forEach(c => { c.queda = c.ruim = 0; }); await escolheCodec(); telas.forEach(ajusta); topo(); });
 bit = bitOk(guarda('bitrate')); igualaQ();
-const motores = [...document.querySelectorAll('.mm')], igualaM = v => motores.forEach(e => e.value = v); igualaM(['gpu', 'cpu'].includes(guarda('motor')) ? guarda('motor') : 'auto');
+const motores = [...document.querySelectorAll('.mm')], igualaM = v => motores.forEach(e => e.value = v); igualaM(['auto', 'gpu', 'cpu'].includes(guarda('motor')) ? guarda('motor') : 'gpu');
 motores.forEach(e => e.onchange = async () => { igualaM(e.value); guarda('motor', e.value); compressor = ''; await escolheCodec(); });
 $('foco').value = ['nitidez', 'fluidez'].includes(guarda('foco')) ? guarda('foco') : 'equilibrio';
 $('foco').onchange = async () => { telas.forEach(c => { c.queda = 0; }); guarda('foco', foco()); dica(); await escolheCodec(); telas.forEach(ajusta); };
