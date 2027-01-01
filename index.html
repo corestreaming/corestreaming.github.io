@@ -143,7 +143,7 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
     <div id="pe">
       <button id="parar" class="verm"></button>
       <div id="ctl">
-        <button id="bPausa"></button><button id="bCam"></button><button id="bClipe"></button><button id="bGrade"></button><button id="bCheia"></button><button id="bStat"></button>
+        <button id="bPausa"></button><button id="bCam"></button><button id="bGrade"></button><button id="bCheia"></button><button id="bStat"></button>
       </div>
       <div id="volG"><button id="bSom" class="ico"></button><input id="vol" type="range" min="0" max="1" step=".05" value=".3" aria-label="Volume da transmissão"><span id="volN">30%</span></div>
     </div>
@@ -181,8 +181,7 @@ main.lista>#quadro,main.lista>#baixo{display:none!important}
 #convite div{display:flex;gap:4px;background:var(--pn2);border-radius:8px;align-items:center;padding-left:10px}#link{flex:1;font-size:14px;overflow-wrap:anywhere;padding:8px 0;line-height:1.35}
 dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,92vw)}dialog::backdrop{background:#050912b3}dialog form{display:grid;gap:14px}dialog small{color:var(--soft);font-size:14px}
 #dlgDoar{text-align:center}#dlgDoar .quem{font-weight:600;font-size:17px}#dlgDoar .s{color:var(--soft);font-size:14px}#qr{background:#fff;border-radius:10px;padding:12px;display:flex;justify-content:center}#qr img{display:block;width:216px;height:216px;image-rendering:pixelated}
-.cel video.pip{position:absolute;inset:auto 12px 12px auto;width:24%;min-width:96px;max-width:230px;height:auto;aspect-ratio:4/3;object-fit:cover;background:#000;border:2px solid rgba(255,255,255,.85);border-radius:10px;z-index:4;pointer-events:none}/**/.ck{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}.ck input{width:auto;accent-color:#6b48ea}
-#bCam.on{background:#e0407a;color:#fff;border-color:transparent}
+.cel video.pip{position:absolute;inset:auto 12px 12px auto;width:24%;min-width:96px;max-width:230px;height:auto;aspect-ratio:4/3;object-fit:cover;background:#000;border:2px solid rgba(255,255,255,.85);border-radius:10px;z-index:4;pointer-events:none}#bCam.on{background:#e0407a;color:#fff;border-color:transparent}
 #nota{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#eef1f8;color:#161d2c;font-weight:600;border-radius:9px;padding:10px 16px;z-index:5}
 @media(min-width:1080px){#lado{border:0;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}#lado{gap:14px}#lado .op{min-height:40px}#encerrar,#banner{flex:none}#status{margin-top:auto;flex:none}}
 </style>
@@ -204,7 +203,6 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
   <div id="soHost" style="display:grid;gap:14px"><label>Sala<select class="vis"><option value="0">Privada: só com o link</option><option value="1">Pública: aparece em Salas ao vivo</option></select></label><label class="lDesc" hidden>Descrição da live<input class="desc" maxlength="60" autocomplete="off" placeholder="Ex.: RPG com a galera"></label><small class="lDesc" hidden>Qualquer pessoa pode entrar e assistir. Quem entra pode descobrir o seu IP, e cada pessoa usa o seu upload.</small><label>Senha da sala (opcional)<input id="senha" autocomplete="off" maxlength="60"></label>
   <label>Máximo de amigos<input id="limite" type="number" min="1" max="20" value="5"></label><small id="conta"></small></div>
   <div id="soTela"><h3>Quando você transmite</h3><div class="par"><label>Qualidade<select class="qq" id="qualidade"><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option></select></label><label>Quadros<select class="qf"><option value="30">30 fps</option><option value="60">60 fps</option></select></label><label>Motor do vídeo<select class="mm" id="motor"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><label>Bitrate (kbps)<input class="bb" type="number" inputmode="numeric" min="5000" max="50000" step="500" value="5000"></label><label style="grid-column:1/-1">Se faltar internet<select id="foco"><option value="equilibrio">Manter resolução</option><option value="nitidez">Mais nitidez (textos)</option><option value="fluidez">Baixar resolução</option></select></label></div></div>
-  <label class="ck"><input type="checkbox" id="clipOn" checked> Gravar clipe dos últimos segundos (usa um pouco de CPU)</label>
   <button class="roxo">Pronto</button></form></dialog>
 <dialog id="dlgTela"><form method="dialog"><h2>Mostrar minha tela</h2><div class="par"><label>Qualidade<select class="qq" id="qualidade3"><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option></select></label><label>Quadros<select class="qf"><option value="30">30 fps</option><option value="60">60 fps</option></select></label><label>Motor do vídeo<select class="mm"><option value="auto">Automático</option><option value="gpu">Placa de vídeo</option><option value="cpu">Processador</option></select></label><label>Bitrate (kbps)<input class="bb" type="number" inputmode="numeric" min="5000" max="50000" step="500" value="5000"></label></div><small>A placa de vídeo costuma ser melhor para jogos. Se a imagem ficar ruim, experimente o Automático.</small><small id="custo"></small><button class="roxo" id="escolheTela" type="button">Escolher a tela</button><button value="">Cancelar</button></form></dialog>
 <dialog id="dlgAv"><form method="dialog"><h2>Seu avatar</h2><div id="avs"></div>
@@ -227,7 +225,7 @@ dialog{max-height:92vh;overflow:auto;color:var(--ink);background:var(--pn);borde
 // Se algumas redes não conectarem, coloque aqui o seu servidor TURN, por exemplo:
 // const REDE = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:...',username:'...',credential:'...'}]}};
 const REDE = {};
-const VERSAO = 2027010101;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
+const VERSAO = 2027010102;              // aumente a cada publicação: o site avisa quem estiver com a página antiga
 const QUALIDADES = {                    // mbps: limite de upload por pessoa, já com o som
   leve:   {nome:'720p 30fps',  h:720,  fps:30, mbps:3.5},
   leve60: {nome:'720p 60fps',  h:720,  fps:60, mbps:4.5},
@@ -251,7 +249,7 @@ const I = {
   aba:'<path d="M3 19V6a1 1 0 0 1 1-1h6l2 4h8a1 1 0 0 1 1 1v9z"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   som:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', somx:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
   pausa:'<path d="M8 5v14M16 5v14"/>', play:'<path d="M7 5l12 7-12 7z"/>', esq:'<path d="M15 5l-7 7 7 7"/>', dir:'<path d="M9 5l7 7-7 7"/>', grade:'<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/>', menor:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
-  mais:'<path d="M12 5v14M5 12h14"/>', coracao:'<path d="M12 20C12 20 3.5 15 3.5 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.5 1.8C20.5 15 12 20 12 20z"/>', atualizar:'<path d="M20 11a8 8 0 1 0-.9 4.5"/><path d="M20 4v7h-7"/>', cam:'<rect x="2" y="7" width="13" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3z"/>', camx:'<path d="M2 9v6a2 2 0 0 0 2 2h9"/><path d="M8 7h5a2 2 0 0 1 2 2v2"/><path d="M15 13l6 3V8l-4 2"/><path d="M3 3l18 18"/>', clipe:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 17M8.1 15.9 20 7"/>', vivo:'<circle cx="12" cy="12" r="2"/><path d="M8 16a5.500 5.500 0 0 1 0-8M16 8a5.500 5.500 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>', cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ajuste:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  mais:'<path d="M12 5v14M5 12h14"/>', coracao:'<path d="M12 20C12 20 3.5 15 3.5 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.5 1.8C20.5 15 12 20 12 20z"/>', atualizar:'<path d="M20 11a8 8 0 1 0-.9 4.5"/><path d="M20 4v7h-7"/>', cam:'<rect x="2" y="7" width="13" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3z"/>', camx:'<path d="M2 9v6a2 2 0 0 0 2 2h9"/><path d="M8 7h5a2 2 0 0 1 2 2v2"/><path d="M15 13l6 3V8l-4 2"/><path d="M3 3l18 18"/>', vivo:'<circle cx="12" cy="12" r="2"/><path d="M8 16a5.500 5.500 0 0 1 0-8M16 8a5.500 5.500 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>', cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ajuste:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   copiar:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>', link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
   enviar:'<path d="M20 4L4 11l7 3 3 7z"/>', cheia:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', sair:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   riso:'<circle cx="12" cy="12" r="9"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9.5v.01M15 9.5v.01"/>', sinal:'<path d="M5 19v-4M10 19v-8M15 19V8M20 19V5"/>',
@@ -347,7 +345,7 @@ bt('bSom', som ? 'som' : 'somx', minha ? (temSom ? 'Enviar som' : 'Tela sem som'
   $('bSom').disabled = !v || minha && !temSom;
   bt('bPausa', eu.pausada ? 'play' : 'pausa', eu.pausada ? 'Continuar' : 'Pausar'); $('bPausa').hidden = !eu.tela;
   $('vol').hidden = !v || minha; bt('bGrade', grade ? 'tela' : 'grade', grade ? 'Uma tela' : 'Grade'); $('bGrade').disabled = !grade && aoVivo().length < 2;
-  bt('bCam', eu.cam ? 'camx' : 'cam', eu.cam ? 'Tirar webcam' : 'Webcam'); $('bCam').hidden = !eu.tela; $('bCam').classList.toggle('on', eu.cam); bt('bClipe', 'clipe', 'Clipe (últimos 30 s)'); $('bClipe').disabled = !celulas.size || !clipAtivo;
+  bt('bCam', eu.cam ? 'camx' : 'cam', eu.cam ? 'Tirar webcam' : 'Webcam'); $('bCam').hidden = !eu.tela; $('bCam').classList.toggle('on', eu.cam);
   bt('bStat', 'sinal', 'Estatísticas'); $('bStat').setAttribute('aria-pressed', !$('stat').hidden); $('bStat').disabled = !v; if (!v) $('stat').hidden = true;
   bt('bCheia', 'cheia', grade ? 'Grade cheia' : 'Tela cheia'); $('bCheia').disabled = !v;
   avatar($('meuAv'), eu.nome || 'C', meuAvatar);
@@ -453,7 +451,7 @@ function atualizaGente(lista) {
 }
 function limpaSala() {
   clearTimeout(tentativa); clearInterval(relogio);
-  telas.forEach(c => c.close()); telas.clear(); camEnvio.forEach(c => c.close()); camEnvio.clear(); camRec.forEach(c => c.close()); camRec.clear(); camStreams.clear(); camStream?.getTracks().forEach(t => t.stop()); camStream = null; eu.cam = false; paraClipe(); compressor = ''; forca.clear(); ritmo = 60; capturas.length = 0; gente = new Map(); avatares.clear(); diags.clear(); vols.clear(); viaRelay = false;
+  telas.forEach(c => c.close()); telas.clear(); camEnvio.forEach(c => c.close()); camEnvio.clear(); camRec.forEach(c => c.close()); camRec.clear(); camStreams.clear(); camStream?.getTracks().forEach(t => t.stop()); camStream = null; eu.cam = false; compressor = ''; forca.clear(); ritmo = 60; capturas.length = 0; gente = new Map(); avatares.clear(); diags.clear(); vols.clear(); viaRelay = false;
   const p = peer; peer = null; anfitriao = null; recebidas.forEach(x => x.c.close()); recebidas.clear(); ping = null; upload = 0; envio = captado = null; pesado = 0; limitado = limite1 = ''; setTimeout(() => p?.destroy(), 500);
 }
 function soltaAparelhos() {
@@ -856,64 +854,6 @@ $('bCam').onclick = async () => {
   eu.cam = true; sincronizaCam(); avisaEstado();
 };
 
-// ---------- Clipe (guarda os últimos segundos num trecho contínuo e válido) ----------
-const CLIPE_ROT = 35, CLIPE_MIN = 12; let clipAtivo = true, clipFonte = null, clipG = null, clipPrev = null;
-function tipoClipe() { for (const t of ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm']) if (MediaRecorder.isTypeSupported(t)) return t; return ''; } // VP8 pesa menos na CPU que VP9
-function paraClipe() { if (clipG) { clipG.vivo = false; clearTimeout(clipG.t); try { if (clipG.rec && clipG.rec.state !== 'inactive') clipG.rec.stop(); } catch {} } clipG = null; clipPrev = null; clipFonte = null; }
-function fonteClipe() { const id = grade ? ([...comSom][0] || eu.vendo[0]) : eu.vendo[0]; return [id, celulas.get(id)?.v?.srcObject || null]; }
-function cuidaClipe() {                           // UM gravador só (metade da CPU de antes) + a volta anterior guardada, pro clipe nunca sair curto
-  if (PREVIA || !clipAtivo || !naSala() || typeof MediaRecorder === 'undefined') return paraClipe();
-  const [, str] = fonteClipe();
-  if (!str || !str.getVideoTracks?.().length) return paraClipe();
-  if (clipFonte === str && clipG) return;
-  paraClipe(); clipFonte = str; const tipo = tipoClipe(); const g = {rec: null, chunks: [], vivo: true, t: 0, t0: 0};
-  const comeca = () => {
-    if (!g.vivo) return; g.chunks = []; g.t0 = Date.now();
-    let rec; try { rec = new MediaRecorder(str, tipo ? {mimeType: tipo, videoBitsPerSecond: 35e5} : {}); } catch { g.vivo = false; return; }
-    g.rec = rec; rec.ondataavailable = e => { if (e.data && e.data.size) g.chunks.push(e.data); };
-    rec.onstop = () => { if (g.vivo) { if (g.chunks.length) clipPrev = {blob: new Blob(g.chunks, {type: 'video/webm'}), dur: Date.now() - g.t0}; setTimeout(comeca, 0); } };
-    rec.onerror = () => { g.vivo = false; };
-    try { rec.start(1000); } catch { g.vivo = false; return; }
-    g.t = setTimeout(() => { try { if (g.vivo && g.rec.state === 'recording') g.rec.stop(); } catch {} }, CLIPE_ROT * 1000);
-  };
-  clipG = g; comeca();
-}
-setInterval(cuidaClipe, 1500);
-// o gravador do navegador não grava a duração no WebM (abre sem barra de tempo); isto insere a duração no cabeçalho
-const lerVint = (a, p) => { let f = a[p], len = 1, mask = 0x80; while (len <= 8 && !(f & mask)) { mask >>= 1; len++; } let v = f & (mask - 1); for (let i = 1; i < len; i++) v = v * 256 + a[p + i]; return {len, v}; };
-const lerId = (a, p) => { let f = a[p], len = 1, mask = 0x80; while (len <= 4 && !(f & mask)) { mask >>= 1; len++; } return {len, id: [...a.slice(p, p + len)].map(x => x.toString(16).padStart(2, '0')).join('')}; };
-const vintCurto = n => { let len = 1; while (n >= 2 ** (7 * len) - 1 && len < 8) len++; const o = new Uint8Array(len); let v = n; for (let i = len - 1; i >= 0; i--) { o[i] = v & 0xff; v = Math.floor(v / 256); } o[0] |= 0x80 >> (len - 1); return o; };
-async function corrigeWebM(blob, durMs) {
-  try {
-    const a = new Uint8Array(await blob.arrayBuffer()); let p = 0;
-    { const e = lerId(a, p), sz = lerVint(a, p + e.len); p += e.len + sz.len + sz.v; }          // pula o cabeçalho EBML
-    const seg = lerId(a, p); if (seg.id !== '18538067') return blob; const ss = lerVint(a, p + seg.len); let cur = p + seg.len + ss.len;
-    let info = null;
-    while (cur < a.length) { const e = lerId(a, cur), sz = lerVint(a, cur + e.len); if (e.id === '1549a966') { info = {pos: cur, hdr: e.len, sz}; break; } cur += e.len + sz.len + sz.v; }
-    if (!info) return blob;
-    const dIni = info.pos + info.hdr + info.sz.len, dFim = dIni + info.sz.v; const fb = new Uint8Array(8); new DataView(fb.buffer).setFloat64(0, durMs, false);
-    let q = dIni, achou = null;
-    while (q < dFim) { const e = lerId(a, q), sz = lerVint(a, q + e.len); if (e.id === '4489') { achou = {pos: q, hdr: e.len, sz}; break; } q += e.len + sz.len + sz.v; }
-    if (achou && achou.sz.v === 8) { const o = a.slice(); o.set(fb, achou.pos + achou.hdr + achou.sz.len); return new Blob([o], {type: 'video/webm'}); }
-    const dur = new Uint8Array(11); dur[0] = 0x44; dur[1] = 0x89; dur[2] = 0x88; dur.set(fb, 3);
-    return new Blob([a.slice(0, info.pos + info.hdr), vintCurto(info.sz.v + dur.length), dur, a.slice(dIni)], {type: 'video/webm'});
-  } catch { return blob; }
-}
-async function salvaClipe() {
-  if (!clipAtivo) return nota('Ative "Gravar clipe" em Ajustes para usar os clipes.');
-  let fonte = null, dur = 0;
-  if (clipG && clipG.chunks.length >= CLIPE_MIN) { fonte = new Blob(clipG.chunks, {type: 'video/webm'}); dur = Date.now() - clipG.t0; }
-  else if (clipPrev) { fonte = clipPrev.blob; dur = clipPrev.dur; }
-  else if (clipG && clipG.chunks.length) { fonte = new Blob(clipG.chunks, {type: 'video/webm'}); dur = Date.now() - clipG.t0; }
-  if (!fonte) return nota('Espere alguns segundos de transmissão e tente de novo.');
-  dur = Math.max(1000, dur); const b = await corrigeWebM(fonte, dur);
-  const url = URL.createObjectURL(b), a = cria('a');
-  a.href = url; a.download = 'clipe-corestreaming-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.webm'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000);
-  nota('Clipe salvo (últimos ' + Math.round(dur / 1000) + ' s).');
-}
-clipAtivo = guarda('clip') !== '0'; $('clipOn').checked = clipAtivo;
-$('clipOn').onchange = () => { clipAtivo = $('clipOn').checked; guarda('clip', clipAtivo ? '1' : '0'); cuidaClipe(); pinta(); };
-$('bClipe').onclick = salvaClipe;
 
 // ---------- Doação (mesma chave Pix do CoreBar) ----------
 const PIX = '00020126580014br.gov.bcb.pix013682452509-b068-4dfa-b7b2-932428c9975d5204000053039865802BR5921LEANDRO BOLETTI ALVES6006BRASIL62070503***6304CDB4';
